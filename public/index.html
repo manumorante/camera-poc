@@ -10,9 +10,9 @@
   </head>
   <body>
     <main>
-      <header><span class="eyebrow">CAMERA / POC 02</span><h1>Captura. Analiza.</h1><p>Una foto y una segunda mirada.</p></header>
+      <header><span class="eyebrow">CAMERA / POC 03</span><h1>De la pizarra a la tabla.</h1><p>Haz una foto al entrenamiento y léelo sin descifrar la letra.</p></header>
       <section class="viewfinder" aria-label="Vista de la cámara">
-        <div id="placeholder"><span class="camera-icon" aria-hidden="true">◎</span><p>Todo empieza con una foto.</p></div>
+        <div id="placeholder"><span class="camera-icon" aria-hidden="true">◎</span><p>Todo empieza con una foto de la pizarra.</p></div>
         <video id="video" autoplay muted playsinline hidden></video>
         <img id="preview" alt="Última imagen capturada" hidden>
       </section>
@@ -24,13 +24,13 @@
         <a id="download" class="secondary" hidden>Descargar imagen</a>
       </div>
       <section id="analysis" class="analysis" aria-labelledby="analysis-heading" hidden>
-        <h2 id="analysis-heading">¿Qué hay en la foto?</h2>
-        <p class="hint">Al analizar, se envía una copia de la foto a la IA de OpenAI a través de Vercel.</p>
-        <button id="analyze" type="button">Analizar foto</button>
+        <h2 id="analysis-heading">Entrenamiento</h2>
+        <p class="hint">Al leerla, se envía una copia de la foto a la IA de OpenAI a través de Vercel.</p>
+        <button id="analyze" type="button">Leer pizarra</button>
         <p id="analysis-status" role="status" aria-live="polite"></p>
-        <p id="analysis-result" class="analysis-result" hidden></p>
+        <div id="analysis-result" class="workout" hidden></div>
       </section>
-      <footer>La última foto se guarda en este navegador. La descripción de la IA puede contener errores.</footer>
+      <footer>La última foto y su tabla se guardan en este navegador. La IA puede equivocarse: revisa ejercicios, repeticiones y pesos.</footer>
     </main>
   </body>
 </html>

@@ -19,6 +19,7 @@ async function prepareImage(file) {
   }
 }
 
+/** Returns the workout read from the photo; see server/read-whiteboard.js for its shape. */
 export async function analyzeImage(file, signal) {
   const image = await prepareImage(file);
   const response = await fetch('/api/analyze', {
@@ -31,8 +32,8 @@ export async function analyzeImage(file, signal) {
   if (!response.ok) {
     throw new Error(result?.error || 'No se pudo analizar la foto. Vuelve a intentarlo.');
   }
-  if (typeof result?.text !== 'string' || !result.text.trim()) {
-    throw new Error('El análisis llegó vacío. Vuelve a intentarlo.');
+  if (!Array.isArray(result?.workout?.blocks)) {
+    throw new Error('La lectura llegó vacía. Vuelve a intentarlo.');
   }
-  return result.text;
+  return result.workout;
 }

@@ -1,8 +1,9 @@
 import { openCamera, stopCamera, captureImage, cameraErrorMessage } from './camera.js';
 import { loadCapture, saveCapture } from './capture-store.js';
 import { analyzeImage } from './analyze-image.js';
+import { showWorkout } from './workout-table.js';
 
-const ANALYSIS_TIMEOUT = 35_000;
+const ANALYSIS_TIMEOUT = 55_000;
 
 const video = document.querySelector('#video');
 const preview = document.querySelector('#preview');
@@ -50,7 +51,8 @@ function render() {
   analysisPanel.hidden = !captureVisible;
   analysisPanel.setAttribute('aria-busy', String(mode === 'analyzing'));
   analyzeButton.disabled = !idle;
-  analysisResult.hidden = !analysisResult.textContent;
+  analyzeButton.textContent = currentCapture?.workout ? 'Volver a leer la pizarra' : 'Leer pizarra';
+  analysisResult.hidden = !currentCapture?.workout || mode === 'analyzing';
 }
 
 function setMode(nextMode) {
@@ -64,9 +66,17 @@ function setCapture(capture) {
   preview.src = URL.createObjectURL(capture.file);
   downloadLink.href = preview.src;
   downloadLink.download = capture.file.name;
-  analyzeButton.textContent = 'Analizar foto';
   analysisStatus.textContent = '';
-  analysisResult.textContent = '';
+  if (capture.workout) showWorkout(analysisResult, capture.workout, saveWorkout);
+}
+
+/** The workout is stored with its photo, so edits survive a reload. */
+async function saveWorkout() {
+  try {
+    await saveCapture(currentCapture);
+  } catch {
+    analysisStatus.textContent = 'No se pudo guardar la tabla en este navegador.';
+  }
 }
 
 function closeCamera() {
@@ -116,7 +126,7 @@ async function takePhoto() {
   status.textContent = 'Guardando imagen…';
   try {
     await saveCapture(currentCapture);
-    status.textContent = `Imagen guardada · ${currentCapture.width} × ${currentCapture.height} · Lista para analizar.`;
+    status.textContent = `Imagen guardada · ${currentCapture.width} × ${currentCapture.height} · Lista para leer.`;
   } catch {
     status.textContent = 'Imagen capturada. No se pudo guardar en el navegador: descárgala para conservarla.';
   }
@@ -126,17 +136,17 @@ async function takePhoto() {
 async function analyzePhoto() {
   analysisController = new AbortController();
   const timeout = setTimeout(() => analysisController.abort(), ANALYSIS_TIMEOUT);
-  analysisStatus.textContent = 'Analizando la foto…';
-  analysisResult.textContent = '';
+  analysisStatus.textContent = 'Leyendo la pizarra…';
   setMode('analyzing');
 
   try {
-    analysisResult.textContent = await analyzeImage(currentCapture.file, analysisController.signal);
-    analysisStatus.textContent = 'Análisis completado.';
-    analyzeButton.textContent = 'Volver a analizar';
+    currentCapture.workout = await analyzeImage(currentCapture.file, analysisController.signal);
+    showWorkout(analysisResult, currentCapture.workout, saveWorkout);
+    analysisStatus.textContent = 'Pizarra leída. Compárala con la foto y corrige lo que haga falta.';
+    await saveWorkout();
   } catch (error) {
     analysisStatus.textContent = error.name === 'AbortError'
-      ? 'El análisis se ha interrumpido. Puedes volver a intentarlo.'
+      ? 'La lectura se ha interrumpido. Puedes volver a intentarlo.'
       : error.message;
   } finally {
     clearTimeout(timeout);

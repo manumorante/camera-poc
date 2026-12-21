@@ -21,6 +21,23 @@ footer { font-size: .8rem; margin-top: 28px; }
 .analysis h2 { font-size: 1.25rem; margin: 0 0 10px; }
 .hint, #analysis-status { color: #a7b3b4; font-size: .85rem; line-height: 1.6; }
 .analysis button { width: 100%; margin-top: 8px; }
-.analysis-result { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; padding: 20px; background: #192226; border-radius: 12px; }
+.workout { margin-top: 20px; }
+.workout-title { font-weight: 650; }
+.workout-notes { color: #c1cdcd; line-height: 1.6; }
+.block { margin-top: 16px; padding: 14px; background: #192226; border-radius: 12px; }
+.block h3 { margin: 0 0 4px; font-size: 1rem; }
+.instructions { margin: 0 0 8px; color: #abdfbc; font-size: .9rem; }
+.workout table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.workout th, .workout td { padding: 8px 2px; text-align: center; vertical-align: top; font-weight: 400; }
+.workout th:first-child { width: 49%; text-align: left; }
+.workout thead th { color: #a7b3b4; font-size: .75rem; }
+.workout tbody tr { border-top: 1px solid #334145; }
+.workout textarea { display: block; width: 100%; field-sizing: content; resize: none; border: 1px solid transparent; border-radius: 6px; padding: 4px; background: transparent; color: inherit; font: inherit; text-align: inherit; }
+.workout textarea:hover, .workout textarea:focus { border-color: #445256; background: #101619; }
+.workout textarea:focus-visible { outline-width: 2px; outline-offset: 0; }
+.workout .name { font-weight: 650; }
+.workout .notes { font-size: 1rem; color: #c1cdcd; }
+.original { display: block; padding: 0 5px; color: #a7b3b4; font-size: .8rem; overflow-wrap: anywhere; }
+.badge { display: inline-block; margin: 4px 5px; padding: 2px 8px; border-radius: 99px; background: #f4d58a; color: #33260a; font-size: .75rem; font-weight: 650; }
 [hidden] { display: none !important; }
 @media (max-width: 420px) { main { padding: 32px 18px; } }

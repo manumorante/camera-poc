@@ -44,14 +44,38 @@ async function main() {
     await page.route('**/api/analyze', async (route) => {
       analysisRequests += 1;
       assert.equal(route.request().headers()['content-type'], 'image/jpeg');
-      await route.fulfill({ json: { text: 'Una imagen de prueba. <script>alert(1)</script>' } });
+      await route.fulfill({ json: { workout: {
+        title: 'Pierna',
+        notes: 'Descanso 2 min entre bloques',
+        blocks: [{ name: 'Circuito', instructions: '3 rondas', exercises: [
+          { name: 'Peso muerto rumano', original: 'RDL <script>alert(1)</script>', sets: '4', reps: '10', load: '60 kg', notes: '', uncertain: true },
+          { name: 'Plancha', original: 'plancha', sets: '3', reps: '45 s', load: '', notes: 'Descanso 30 s', uncertain: false },
+        ] }],
+      } } });
     });
     assert.equal(analysisRequests, 0);
     await page.locator('#analyze').click();
-    await page.waitForFunction(() => document.querySelector('#analysis-status').textContent === 'Análisis completado.');
+    await page.waitForFunction(() => document.querySelector('#analysis-status').textContent.startsWith('Pizarra leída'));
     assert.equal(analysisRequests, 1);
-    assert.equal(await page.locator('#analysis-result').textContent(), 'Una imagen de prueba. <script>alert(1)</script>');
+    assert.equal(await page.locator('#analysis-result tbody tr').count(), 2);
+    assert.equal(await page.locator('.original').first().textContent(), '«RDL <script>alert(1)</script>»');
+    assert.equal(await page.locator('.badge:visible').count(), 1);
+    assert.equal(await page.locator('.workout-notes').textContent(), 'Descanso 2 min entre bloques');
     assert.equal(await page.locator('#analysis-result script').count(), 0);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+    // Corrections clear the warning and survive a reload.
+    await page.getByLabel('Reps de Peso muerto rumano').fill('12');
+    await page.getByLabel('Reps de Peso muerto rumano').blur();
+    assert.equal(await page.locator('.badge:visible').count(), 0);
+    await page.waitForFunction(async () => {
+      const { loadCapture } = await import('/src/capture-store.js');
+      return (await loadCapture()).workout.blocks[0].exercises[0].reps === '12';
+    });
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('recuperada'));
+    assert.equal(await page.getByLabel('Reps de Peso muerto rumano').inputValue(), '12');
+    if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT, fullPage: true });
     await page.locator('#start').click();
     await page.waitForFunction(() => document.querySelector('video').readyState >= 2);
     await page.locator('#capture').click();
@@ -120,7 +144,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Permite el acceso'));
     assert(await page.locator('#start').isEnabled());
     assert.deepEqual(errors, []);
-    console.log('PASS: camera, persistence, download, analysis success/error, safe text rendering, leaving the page, mobile layout.');
+    console.log('PASS: camera, persistence, download, workout table and edits, analysis error, safe text rendering, leaving the page, mobile layout.');
   } finally {
     await browser?.close();
     server.kill();

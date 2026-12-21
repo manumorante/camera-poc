@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
 import handler from '../api/analyze.js';
-import { describeImage } from '../server/analyze-image.js';
+import { readWhiteboard } from '../server/read-whiteboard.js';
 import { createRateLimiter } from '../server/rate-limit.js';
 
 const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9]);
@@ -38,20 +38,54 @@ test('rejects invalid images and oversized bodies before contacting the provider
   assert.equal(provider.mock.callCount(), 0);
 });
 
-test('sends the JPEG to a fixed model endpoint and returns only description text', async () => {
+const exercise = { name: 'Peso muerto rumano', original: 'RDL 4x10 60kg', sets: '4', reps: '10', load: '60 kg', notes: '', uncertain: false };
+
+function reply(workout) {
+  return Response.json({ choices: [{ message: { content: JSON.stringify(workout) } }], internal: 'private' });
+}
+
+test('sends the JPEG to a fixed model endpoint and returns only the workout', async () => {
   const provider = mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url, 'https://ai-gateway.vercel.sh/v1/chat/completions');
     assert(options.headers.Authorization.startsWith('Bearer '));
     const body = JSON.parse(options.body);
-    assert.equal(body.max_tokens, 350);
+    assert.equal(body.max_tokens, 3000);
+    assert.equal(body.response_format.json_schema.strict, true);
     assert.equal(body.messages[1].content[1].image_url.url, `data:image/jpeg;base64,${jpeg.toString('base64')}`);
-    return Response.json({ choices: [{ message: { content: ' Una taza azul. ' } }], internal: 'private' });
+    return reply({ title: ' Pierna ', notes: 'Descanso 2 min', blocks: [{ name: 'A', instructions: '', exercises: [exercise] }] });
   });
   const response = await handler.fetch(request());
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(await response.json(), { text: 'Una taza azul.' });
+  assert.deepEqual(await response.json(), {
+    workout: { title: 'Pierna', notes: 'Descanso 2 min', blocks: [{ name: 'A', instructions: '', exercises: [exercise] }] },
+  });
   assert.equal(provider.mock.callCount(), 1);
+});
+
+test('drops unknown fields, wrong types and empty rows', async () => {
+  mock.method(globalThis, 'fetch', async () => reply({
+    blocks: [
+      { exercises: [{ name: 'plancha', reps: 45, extra: 'x', uncertain: 'yes' }, {}, null] },
+      { name: 'Vacío', exercises: 'none' },
+    ],
+  }));
+  assert.deepEqual(await readWhiteboard(jpeg, 'test-token'), {
+    title: '',
+    notes: '',
+    blocks: [{
+      name: '',
+      instructions: '',
+      exercises: [{ name: 'Plancha', original: '', sets: '', reps: '', load: '', notes: '', uncertain: false }],
+    }],
+  });
+});
+
+test('explains when the photo has no exercises', async () => {
+  mock.method(globalThis, 'fetch', async () => reply({ title: '', blocks: [] }));
+  const response = await handler.fetch(request());
+  assert.equal(response.status, 422);
+  assert.match((await response.json()).error, /No se han encontrado ejercicios/);
 });
 
 test('maps provider failures without exposing provider response details', async () => {
@@ -67,16 +101,16 @@ test('maps provider failures without exposing provider response details', async 
 });
 
 test('handles empty, invalid, timed-out and disconnected provider responses', async () => {
-  for (const response of [Response.json({ choices: [] }), new Response('not json')]) {
+  for (const response of [Response.json({ choices: [] }), new Response('not json'), reply({}), Response.json({ choices: [{ message: { content: '{"blocks": [' } }] })]) {
     mock.method(globalThis, 'fetch', async () => response);
-    await assert.rejects(() => describeImage(jpeg, 'test-token'), /no ha devuelto/);
+    await assert.rejects(() => readWhiteboard(jpeg, 'test-token'), /no ha devuelto/);
     mock.restoreAll();
   }
   mock.method(globalThis, 'fetch', async () => { throw new DOMException('timeout', 'TimeoutError'); });
-  await assert.rejects(() => describeImage(jpeg, 'test-token'), { status: 504 });
+  await assert.rejects(() => readWhiteboard(jpeg, 'test-token'), { status: 504 });
   mock.restoreAll();
   mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
-  await assert.rejects(() => describeImage(jpeg, 'test-token'), /No se pudo conectar/);
+  await assert.rejects(() => readWhiteboard(jpeg, 'test-token'), /No se pudo conectar/);
 });
 
 test('request limiter rejects bursts and allows requests after the window expires', () => {

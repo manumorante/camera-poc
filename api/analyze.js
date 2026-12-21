@@ -1,4 +1,4 @@
-import { AnalysisError, describeImage } from '../server/analyze-image.js';
+import { AnalysisError, readWhiteboard } from '../server/read-whiteboard.js';
 import { createRateLimiter } from '../server/rate-limit.js';
 
 const MAX_IMAGE_BYTES = 1_500_000;
@@ -63,8 +63,7 @@ export default {
       if (!allowRequest()) {
         return json({ error: 'Espera un minuto antes de analizar más fotos.' }, 429, { 'Retry-After': '60' });
       }
-      const text = await describeImage(image, token);
-      return json({ text });
+      return json({ workout: await readWhiteboard(image, token) });
     } catch (error) {
       if (error instanceof AnalysisError) return json({ error: error.message }, error.status);
       return json({ error: 'No se pudo analizar la foto. Vuelve a intentarlo.' }, 500);
