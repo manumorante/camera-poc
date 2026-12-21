@@ -50,16 +50,16 @@ dialog ol { padding-left: 1.4em; line-height: 1.6; }
 .now .exercise { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 0; border: 0; background: none; color: inherit; text-align: left; }
 .now .figure { flex: none; width: min(48cqw, 100cqh); aspect-ratio: 1; }
 .exercise-text { flex: 1; display: grid; gap: 4px; min-width: 0; overflow-wrap: break-word; line-height: 1.1; }
-.now .name { font-size: max(.7rem, min(6.4cqw, 10cqh) * var(--scale)); }
-.now .dose { font-size: max(.8rem, min(11.5cqw, 18cqh) * var(--scale)); font-weight: 800; }
-.now .load { color: #b6efc8; font-size: max(.75rem, min(7.5cqw, 12cqh) * var(--scale)); font-weight: 700; }
+.now .name { font-size: max(.7rem, min(6.4cqw, 14cqh) * var(--scale)); }
+.now .dose { font-size: max(.8rem, min(11.5cqw, 26cqh) * var(--scale)); font-weight: 800; }
+.now .load { color: #b6efc8; font-size: max(.75rem, min(7.5cqw, 17cqh) * var(--scale)); font-weight: 700; }
 .circuit .exercises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .circuit .exercise { gap: 8px; }
 .circuit .figure { width: min(21cqw, (100cqh - 16px) / var(--rows)); }
 .circuit .exercise-text { gap: 1px; }
-.circuit .dose { order: -1; font-size: max(.75rem, min(5.8cqw, 18cqh / var(--rows)) * var(--scale)); }
-.circuit .name { font-size: max(.7rem, min(4.2cqw, 13cqh / var(--rows)) * var(--scale)); }
-.circuit .load { font-size: max(.7rem, min(4.5cqw, 14cqh / var(--rows)) * var(--scale)); }
+.circuit .dose { order: -1; font-size: max(.75rem, min(5.8cqw, 24cqh / var(--rows)) * var(--scale)); }
+.circuit .name { font-size: max(.7rem, min(4.2cqw, 18cqh / var(--rows)) * var(--scale)); }
+.circuit .load { font-size: max(.7rem, min(4.5cqw, 18cqh / var(--rows)) * var(--scale)); }
 
 .now .badge { padding: 1px 7px; font-size: .7rem; }
 
