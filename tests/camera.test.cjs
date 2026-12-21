@@ -64,13 +64,13 @@ async function main() {
     // One screen shows the current step, the next one and the whole route, without the transcription.
     const now = page.locator('#now');
     const route = page.locator('#route');
-    const fitsScreen = () => page.evaluate(() => {
+    const fitsScreen = () => {
       const { scrollWidth, scrollHeight } = document.documentElement;
       const parts = [...document.querySelectorAll('#training > *, #now .exercise')].map((node) => node.getBoundingClientRect());
       const list = document.querySelector('#now .exercises');
-      return list.scrollHeight <= list.clientHeight && scrollWidth <= innerWidth && scrollHeight <= innerHeight
+      return list.scrollHeight <= list.clientHeight + 1 && scrollWidth <= innerWidth && scrollHeight <= innerHeight
         && parts.every(({ top, left, bottom, right }) => top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth);
-    });
+    };
     assert.match(await now.textContent(), /Fuerza.*Peso muerto rumano.*4 × 10.*60 kg.*Revisar/);
     assert.match(await page.locator('#next').textContent(), /Ejercicio inventado.*3 × 45 s/);
     assert.deepEqual(await route.locator('h3').allTextContents(), ['Fuerza', 'Cardio']);
@@ -78,7 +78,8 @@ async function main() {
     assert(!(await page.locator('#training').innerText()).includes('alert(1)'));
     for (const viewport of [{ width: 844, height: 390 }, { width: 375, height: 550 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(viewport);
-      assert(await fitsScreen(), `No cabe en ${viewport.width} × ${viewport.height}`);
+      await page.waitForFunction(fitsScreen, null, { timeout: 5000 })
+        .catch(() => assert.fail(`No cabe en ${viewport.width} × ${viewport.height}`));
     }
 
     // The details hold the figure, the steps, the transcription and the corrections.
@@ -109,7 +110,7 @@ async function main() {
     await route.getByRole('button', { name: /Burpees/ }).click();
     assert.equal(await now.locator('.exercise').count(), 2);
     assert.match(await now.textContent(), /AMRAP 12 min/);
-    assert(await fitsScreen());
+    await page.waitForFunction(fitsScreen, null, { timeout: 5000 });
     assert(await page.locator('#next-step').isDisabled());
     await page.waitForFunction(async () => {
       const { loadCapture } = await import('/src/capture-store.js');

@@ -45,11 +45,30 @@ function exerciseCard(exercise) {
 function showNow(step) {
   const heading = [step.part, step.instructions].filter(Boolean).join(' · ');
   now.classList.toggle('circuit', step.exercises.length > 1);
+  now.style.setProperty('--rows', Math.ceil(step.exercises.length / 2));
   now.replaceChildren(
     element('h2', { textContent: heading || 'Ahora' }),
     element('div', { className: 'exercises', children: step.exercises.map(exerciseCard) }),
   );
+  roomObserver.disconnect();
+  now.querySelectorAll('.exercises, .figure').forEach((node) => roomObserver.observe(node));
 }
+
+/** Shrinks the text of the current step until nothing is cut off, down to half its size. */
+function fitNow() {
+  const list = now.querySelector('.exercises');
+  // Browsers round these heights, so one pixel of difference is not an overflow.
+  const overflows = () => [list, ...list.querySelectorAll('.exercise')]
+    .some((node) => node.scrollHeight > node.clientHeight + 1);
+  let scale = 1;
+  do {
+    now.style.setProperty('--scale', scale);
+    scale -= 0.1;
+  } while (scale >= 0.5 && overflows());
+}
+
+// The room changes when the phone turns and when a figure loads.
+const roomObserver = new ResizeObserver(fitNow);
 
 function showNext(step) {
   next.replaceChildren(
@@ -73,6 +92,7 @@ function routeStep({ step, index }) {
   });
   if (index === workout.step) button.setAttribute('aria-current', 'step');
   const classes = [
+    step.exercises.length > 1 && 'circuit',
     index < workout.step && 'done',
     step.exercises.some(({ uncertain }) => uncertain) && 'uncertain',
   ];
