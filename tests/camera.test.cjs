@@ -30,7 +30,7 @@ async function main() {
       return { size: capture.file.size, type: capture.file.type, width: capture.width, time: capture.capturedAt };
     });
     assert(firstCapture.size > 0);
-    assert(firstCapture.width > 0);
+    assert(firstCapture.width >= 1280, `Resolución baja: ${firstCapture.width}`);
     assert.equal(firstCapture.type, 'image/jpeg');
     const downloadPromise = page.waitForEvent('download');
     await page.locator('#download').click();

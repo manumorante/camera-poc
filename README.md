@@ -6,7 +6,7 @@ Captura una foto y pulsa **Analizar foto** para obtener una descripción breve e
 
 ## Flujo
 
-1. Activa la cámara y concede permiso. Se prefiere la trasera.
+1. Activa la cámara y concede permiso. Se prefiere la trasera, a 1920 × 1080 si está disponible.
 2. Captura la foto: la cámara se apaga y el JPEG queda guardado en IndexedDB, reemplazando la captura anterior.
 3. Pulsa **Analizar foto**: se envía una copia reducida a la función `/api/analyze`, que consulta GPT-4.1 mini mediante Vercel AI Gateway.
 4. La descripción aparece debajo. Puedes volver a analizar, descargar el original o hacer otra foto.
