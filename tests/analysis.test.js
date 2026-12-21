@@ -38,7 +38,7 @@ test('rejects invalid images and oversized bodies before contacting the provider
   assert.equal(provider.mock.callCount(), 0);
 });
 
-const exercise = { name: 'Peso muerto rumano', nameEn: 'Romanian Deadlift', original: 'RDL 4x10 60kg', sets: '4', reps: '10', load: '60 kg', notes: '', uncertain: false };
+const exercise = { name: 'Peso muerto rumano', nameEn: 'Romanian Deadlift', original: 'RDL 4x10 60kg', sets: '4', reps: '10', load: '60 kg', uncertain: false };
 
 function reply(workout) {
   return Response.json({ choices: [{ message: { content: JSON.stringify(workout) } }], internal: 'private' });
@@ -52,13 +52,13 @@ test('sends the JPEG to a fixed model endpoint and returns only the workout', as
     assert.equal(body.max_tokens, 3000);
     assert.equal(body.response_format.json_schema.strict, true);
     assert.equal(body.messages[1].content[1].image_url.url, `data:image/jpeg;base64,${jpeg.toString('base64')}`);
-    return reply({ title: ' Pierna ', notes: 'Descanso 2 min', blocks: [{ name: 'A', instructions: '', exercises: [exercise] }] });
+    return reply({ title: ' Pierna ', blocks: [{ part: 'Fuerza', instructions: '', exercises: [exercise] }] });
   });
   const response = await handler.fetch(request());
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await response.json(), {
-    workout: { title: 'Pierna', notes: 'Descanso 2 min', blocks: [{ name: 'A', instructions: '', exercises: [exercise] }] },
+    workout: { title: 'Pierna', blocks: [{ part: 'Fuerza', instructions: '', exercises: [exercise] }] },
   });
   assert.equal(provider.mock.callCount(), 1);
 });
@@ -66,17 +66,16 @@ test('sends the JPEG to a fixed model endpoint and returns only the workout', as
 test('drops unknown fields, wrong types and empty rows', async () => {
   mock.method(globalThis, 'fetch', async () => reply({
     blocks: [
-      { exercises: [{ name: 'plancha', reps: 45, extra: 'x', uncertain: 'yes' }, {}, null] },
+      { part: 'Otra', exercises: [{ name: 'plancha', reps: 45, extra: 'x', uncertain: 'yes' }, {}, null] },
       { name: 'Vacío', exercises: 'none' },
     ],
   }));
   assert.deepEqual(await readWhiteboard(jpeg, 'test-token'), {
     title: '',
-    notes: '',
     blocks: [{
-      name: '',
+      part: '',
       instructions: '',
-      exercises: [{ name: 'Plancha', nameEn: '', original: '', sets: '', reps: '', load: '', notes: '', uncertain: false }],
+      exercises: [{ name: 'Plancha', nameEn: '', original: '', sets: '', reps: '', load: '', uncertain: false }],
     }],
   });
 });

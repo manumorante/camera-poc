@@ -2,27 +2,32 @@
 
 [Abrir la web](https://camera-poc-seven.vercel.app)
 
-Haz una foto a la pizarra del gimnasio y pulsa **Leer pizarra** para obtener el entrenamiento en una tabla editable. Entiende ejercicios en español o inglés, completos o abreviados. GitHub es la fuente de la verdad; Vercel despliega `main` automáticamente.
+Haz una foto a la pizarra del gimnasio y pulsa **Leer pizarra** para ver el entrenamiento en una sola pantalla. Entiende ejercicios en español o inglés, completos o abreviados. GitHub es la fuente de la verdad; Vercel despliega `main` automáticamente.
 
 ## Flujo
 
 1. Activa la cámara y concede permiso. Se prefiere la trasera, a 1920 × 1080 si está disponible.
 2. Captura la foto: la cámara se apaga y el JPEG queda guardado en IndexedDB, reemplazando la captura anterior.
 3. Pulsa **Leer pizarra**: se envía una copia reducida a la función `/api/analyze`, que consulta GPT-4.1 mini mediante Vercel AI Gateway.
-4. La tabla aparece debajo: ejercicio, texto original, series, repeticiones, peso y notas, agrupados por bloques. Las lecturas dudosas se marcan con **Revisar**. Todas las celdas se pueden corregir.
-5. Los ejercicios reconocidos muestran una figura. Al tocarla aparecen las posturas y las instrucciones en español.
+4. El entrenamiento ocupa la pantalla entera, pensado para dejar el móvil fijo: lo que toca ahora, lo siguiente y la ruta completa, dividida en calentamiento, fuerza y cardio (o una sola parte completa). La pantalla no se apaga si el navegador lo permite. Un circuito con rondas o tiempo cuenta como un solo paso.
+5. **Siguiente** avanza; tocar un paso de la ruta salta a él.
+6. Al tocar el ejercicio actual se abre su ficha: posturas e instrucciones en español, texto original de la pizarra y campos para corregirlo. Las lecturas dudosas se marcan con **Revisar**. Las notas de la pizarra no se recogen.
 
-La captura y su tabla, con las correcciones, persisten al recargar. Volver a leer la pizarra reemplaza la tabla. La foto se envía al proveedor únicamente al pulsar el botón. La aplicación no guarda fotos ni respuestas en el servidor ni las escribe en logs. Vercel y el proveedor aplican sus propias políticas de tratamiento de datos.
+La captura y su entrenamiento, con el avance y las correcciones, persisten al recargar. Volver a leer la pizarra reemplaza el entrenamiento. La foto se envía al proveedor únicamente al pulsar el botón. La aplicación no guarda fotos ni respuestas en el servidor ni las escribe en logs. Vercel y el proveedor aplican sus propias políticas de tratamiento de datos.
 
 ## Estructura
 
 - `public/`: interfaz estática.
 - `public/src/camera.js`: cámara y captura JPEG.
-- `public/src/capture-store.js`: última captura y su tabla en IndexedDB.
+- `public/src/capture-store.js`: última captura y su entrenamiento en IndexedDB.
 - `public/src/analyze-image.js`: redimensionado y llamada al backend.
-- `public/src/workout-table.js`: tabla editable del entrenamiento.
+- `public/src/workout-steps.js`: divide el entrenamiento en pasos y partes.
+- `public/src/workout-view.js`: pantalla del entreno: ahora, siguiente y ruta.
+- `public/src/keep-awake.js`: mantiene la pantalla encendida durante el entreno.
+- `public/src/dom.js`: creación de elementos.
 - `public/src/match-exercise.js`: busca la figura de cada ejercicio. Si no hay una coincidencia clara, no muestra ninguna.
-- `public/src/exercise-figure.js`: miniatura y ficha del ejercicio.
+- `public/src/exercise-catalog.js`: carga del catálogo y miniaturas.
+- `public/src/exercise-details.js`: ficha del ejercicio y correcciones.
 - `scripts/build-catalog.js`: genera `public/catalog/` con las figuras y las instrucciones.
 - `public/src/app.js`: coordinación de la interfaz.
 - `api/analyze.js`: endpoint POST, validación y autenticación.
@@ -71,7 +76,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-La E2E cubre captura, descarga, parada de cámara, persistencia, sustitución de foto, lectura correcta y fallida, corrección de la tabla, texto renderizado sin HTML y diseño móvil. `CHROMIUM_PATH` permite usar un navegador instalado.
+La E2E cubre captura, descarga, parada de cámara, persistencia, sustitución de foto, lectura correcta y fallida, pantalla del entreno, avance, correcciones, texto renderizado sin HTML y diseño móvil. `CHROMIUM_PATH` permite usar un navegador instalado.
 
 GitHub Actions ejecuta ambas pruebas en cada pull request y en cada cambio de `main`, sin llamar a la IA.
 

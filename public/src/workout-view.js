@@ -1,0 +1,125 @@
+import { element } from './dom.js';
+import { openExercise } from './exercise-details.js';
+import { exerciseFigure } from './exercise-catalog.js';
+import { doseText, workoutRoute, workoutSteps } from './workout-steps.js';
+
+const CLASS_NAME = 'HYBRYD';
+
+const title = document.querySelector('#workout-title');
+const now = document.querySelector('#now');
+const next = document.querySelector('#next');
+const route = document.querySelector('#route');
+const previousButton = document.querySelector('#previous-step');
+const nextButton = document.querySelector('#next-step');
+
+let workout = null;
+let steps = [];
+let onChange = null;
+
+const exerciseName = (exercise) => exercise.name || exercise.original;
+const stepName = ({ exercises }) => exercises.map(exerciseName).join(' + ');
+const stepDose = ({ exercises, instructions }) => (
+  exercises.length > 1 ? instructions : [doseText(exercises[0]), exercises[0].load].filter(Boolean).join(' · ')
+);
+
+function exerciseCard(exercise) {
+  return element('button', {
+    type: 'button',
+    className: 'exercise',
+    onclick: () => openExercise(exercise, changed),
+    children: [
+      exerciseFigure(exercise),
+      element('span', {
+        className: 'exercise-text',
+        children: [
+          element('span', { className: 'name', textContent: exerciseName(exercise) }),
+          element('span', { className: 'dose', textContent: doseText(exercise) }),
+          element('span', { className: 'load', textContent: exercise.load }),
+          element('span', { className: 'badge', textContent: 'Revisar', hidden: !exercise.uncertain }),
+        ],
+      }),
+    ],
+  });
+}
+
+function showNow(step) {
+  const heading = [step.part, step.instructions].filter(Boolean).join(' · ');
+  now.classList.toggle('circuit', step.exercises.length > 1);
+  now.replaceChildren(
+    element('h2', { textContent: heading || 'Ahora' }),
+    element('div', { className: 'exercises', children: step.exercises.map(exerciseCard) }),
+  );
+}
+
+function showNext(step) {
+  next.replaceChildren(
+    element('h2', { textContent: 'Siguiente' }),
+    ...(step ? [
+      ...step.exercises.slice(0, 1).map(exerciseFigure),
+      element('span', { className: 'name', textContent: stepName(step) }),
+      element('span', { className: 'dose', textContent: stepDose(step) }),
+    ] : [element('span', { className: 'name', textContent: 'Nada más: este es el último.' })]),
+  );
+}
+
+function routeStep({ step, index }) {
+  const button = element('button', {
+    type: 'button',
+    onclick: () => goTo(index),
+    children: [
+      element('span', { className: 'name', textContent: stepName(step) }),
+      element('span', { className: 'dose', textContent: stepDose(step) }),
+    ],
+  });
+  if (index === workout.step) button.setAttribute('aria-current', 'step');
+  const classes = [
+    index < workout.step && 'done',
+    step.exercises.some(({ uncertain }) => uncertain) && 'uncertain',
+  ];
+  return element('li', { className: classes.filter(Boolean).join(' '), children: [button] });
+}
+
+function showRoute() {
+  const hadFocus = route.contains(document.activeElement);
+  route.replaceChildren(...workoutRoute(steps).map((group) => element('section', {
+    className: group.part === 'Calentamiento' ? 'warm-up' : '',
+    children: [
+      element('h3', { textContent: group.part, hidden: !group.part }),
+      element('ol', { children: group.steps.map(routeStep) }),
+    ],
+  })));
+  const current = route.querySelector('[aria-current]');
+  current.scrollIntoView({ block: 'nearest' });
+  if (hadFocus) current.focus();
+}
+
+function render() {
+  title.textContent = workout.title || CLASS_NAME;
+  showNow(steps[workout.step]);
+  showNext(steps[workout.step + 1]);
+  showRoute();
+  previousButton.disabled = workout.step === 0;
+  nextButton.disabled = workout.step === steps.length - 1;
+}
+
+function changed() {
+  render();
+  onChange();
+}
+
+function goTo(index) {
+  workout.step = index;
+  changed();
+}
+
+previousButton.addEventListener('click', () => goTo(workout.step - 1));
+nextButton.addEventListener('click', () => goTo(workout.step + 1));
+
+/** Shows the workout at its saved step. Progress and edits change `workout` in place and call `onChange`. */
+export function showWorkout(newWorkout, newOnChange) {
+  workout = newWorkout;
+  onChange = newOnChange;
+  steps = workoutSteps(workout);
+  workout.step ??= 0;
+  render();
+}
