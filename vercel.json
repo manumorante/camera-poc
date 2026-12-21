@@ -5,6 +5,6 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "functions": {
-    "api/analyze.js": { "maxDuration": 30 }
+    "api/analyze.js": { "maxDuration": 60 }
   }
 }

@@ -30,7 +30,7 @@ export function saveCapture(capture) {
   return accessCapture('readwrite', (store) => store.put(capture, CAPTURE_KEY));
 }
 
-/** Returns { file: File, width, height, capturedAt } or null for a future analyzer. */
+/** Returns { file: File, width, height, capturedAt, workout? } or null. */
 export function loadCapture() {
   return accessCapture('readonly', (store) => store.get(CAPTURE_KEY));
 }
