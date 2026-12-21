@@ -6,6 +6,9 @@ import { showWorkout } from './workout-view.js';
 
 const ANALYSIS_TIMEOUT = 55_000;
 
+/** With ?demo in the address, the page shows an example and never reads or replaces the saved workout. */
+const isDemo = new URLSearchParams(location.search).has('demo');
+
 const page = document.querySelector('main');
 const training = document.querySelector('#training');
 const trainingStatus = document.querySelector('#training-status');
@@ -184,11 +187,23 @@ async function restoreCapture() {
   }
 }
 
+async function openDemo() {
+  const { DEMO_WORKOUT } = await import('./demo-workout.js');
+  closeTrainingButton.textContent = 'Salir';
+  showWorkout(DEMO_WORKOUT, () => {});
+  setMode('training');
+}
+
+function closeTraining() {
+  if (isDemo) location.assign(location.pathname);
+  else setMode('idle');
+}
+
 startButton.addEventListener('click', startCamera);
 captureButton.addEventListener('click', takePhoto);
 analyzeButton.addEventListener('click', analyzePhoto);
 openTrainingButton.addEventListener('click', openTraining);
-closeTrainingButton.addEventListener('click', () => setMode('idle'));
+closeTrainingButton.addEventListener('click', closeTraining);
 cancelButton.addEventListener('click', () => {
   closeCamera();
   status.textContent = 'Cámara cerrada.';
@@ -202,4 +217,5 @@ window.addEventListener('pagehide', () => {
 });
 
 render();
-restoreCapture();
+if (isDemo) openDemo();
+else restoreCapture();

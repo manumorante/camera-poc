@@ -101,3 +101,18 @@ export async function takePhoto(page) {
   await page.locator('#capture').click();
   await expect(page.locator('#status')).toContainText('Imagen guardada');
 }
+
+/** Whether every part of the training screen is visible without scrolling. */
+export function fitsScreen() {
+  const { scrollWidth, scrollHeight } = document.documentElement;
+  const list = document.querySelector('#now .exercises');
+  const parts = [...document.querySelectorAll('#training > *, #now .exercise')].map((node) =>
+    node.getBoundingClientRect(),
+  );
+  return (
+    list.scrollHeight <= list.clientHeight + 1 &&
+    scrollWidth <= innerWidth &&
+    scrollHeight <= innerHeight &&
+    parts.every(({ top, left, bottom, right }) => top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth)
+  );
+}
