@@ -78,6 +78,12 @@ function fixLoneNumber(exercise) {
   return { ...exercise, sets: '', reps: exercise.sets };
 }
 
+/** In "5' row + hip mobility", the time belongs to the row, but the model sometimes gives it to the block too. */
+function fixCopiedDose(block) {
+  const isCopied = block.exercises.some(({ reps }) => reps && reps === block.instructions);
+  return isCopied ? { ...block, instructions: '' } : block;
+}
+
 /** Keeps only known fields, so the page can rely on the shape whatever the model returns. */
 function parseWorkout(content) {
   let data;
@@ -101,7 +107,7 @@ function parseWorkout(content) {
       }))
       .filter((exercise) => exercise.name || exercise.original)
       .map(fixLoneNumber),
-  })).filter((block) => block.exercises.length > 0);
+  })).filter((block) => block.exercises.length > 0).map(fixCopiedDose);
 
   if (blocks.length === 0) {
     throw new AnalysisError('No se han encontrado ejercicios. Acércate a la pizarra y evita los reflejos.', 422);

@@ -4,10 +4,10 @@ import { exerciseFigure } from './exercise-catalog.js';
 import { doseText, workoutRoute, workoutSteps } from './workout-steps.js';
 
 const CLASS_NAME = 'HYBRYD';
+const MIN_ROW_HEIGHT = 40;
 
 const title = document.querySelector('#workout-title');
 const now = document.querySelector('#now');
-const next = document.querySelector('#next');
 const route = document.querySelector('#route');
 const previousButton = document.querySelector('#previous-step');
 const nextButton = document.querySelector('#next-step');
@@ -44,19 +44,22 @@ function exerciseCard(exercise) {
 
 function showNow(step) {
   const heading = [step.part, step.instructions].filter(Boolean).join(' · ');
-  now.classList.toggle('circuit', step.exercises.length > 1);
-  now.style.setProperty('--rows', Math.ceil(step.exercises.length / 2));
   now.replaceChildren(
     element('h2', { textContent: heading || 'Ahora' }),
     element('div', { className: 'exercises', children: step.exercises.map(exerciseCard) }),
   );
   roomObserver.disconnect();
-  now.querySelectorAll('.exercises, .figure').forEach((node) => roomObserver.observe(node));
+  roomObserver.observe(now.querySelector('.exercises'));
 }
 
-/** Shrinks the text of the current step until nothing is cut off, down to half its size. */
+/** Pairs the rows of a long circuit if they are too low, then shrinks the text until it fits, down to half its size. */
 function fitNow() {
   const list = now.querySelector('.exercises');
+  const count = list.children.length;
+  const paired = count > 2 && list.clientHeight / count < MIN_ROW_HEIGHT;
+  list.classList.toggle('paired', paired);
+  now.style.setProperty('--rows', paired ? Math.ceil(count / 2) : count);
+
   // Browsers round these heights, so one pixel of difference is not an overflow.
   const overflows = () => [list, ...list.querySelectorAll('.exercise')]
     .some((node) => node.scrollHeight > node.clientHeight + 1);
@@ -67,16 +70,18 @@ function fitNow() {
   } while (scale >= 0.5 && overflows());
 }
 
-// The room changes when the phone turns and when a figure loads.
+// The room changes when the phone turns.
 const roomObserver = new ResizeObserver(fitNow);
 
 function showNext(step) {
-  next.replaceChildren(
-    element('h2', { textContent: 'Siguiente' }),
+  nextButton.disabled = !step;
+  nextButton.replaceChildren(
+    element('span', { className: 'label', textContent: 'Siguiente' }),
     ...(step ? [
       ...step.exercises.slice(0, 1).map(exerciseFigure),
       element('span', { className: 'name', textContent: stepName(step) }),
       element('span', { className: 'dose', textContent: stepDose(step) }),
+      element('span', { className: 'arrow', textContent: '→', ariaHidden: 'true' }),
     ] : [element('span', { className: 'name', textContent: 'Nada más: este es el último.' })]),
   );
 }
@@ -119,7 +124,6 @@ function render() {
   showNext(steps[workout.step + 1]);
   showRoute();
   previousButton.disabled = workout.step === 0;
-  nextButton.disabled = workout.step === steps.length - 1;
 }
 
 function changed() {

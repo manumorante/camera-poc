@@ -10,7 +10,7 @@ Haz una foto a la pizarra del gimnasio y pulsa **Leer pizarra** para ver el entr
 2. Captura la foto: la cámara se apaga y el JPEG queda guardado en IndexedDB, reemplazando la captura anterior.
 3. Pulsa **Leer pizarra**: se envía una copia reducida a la función `/api/analyze`, que consulta GPT-4.1 mini mediante Vercel AI Gateway.
 4. El entrenamiento ocupa la pantalla entera, pensado para dejar el móvil fijo: lo que toca ahora, lo siguiente y la ruta completa, dividida en calentamiento, fuerza y cardio (o una sola parte completa). La pantalla no se apaga si el navegador lo permite. Un circuito con rondas o tiempo cuenta como un solo paso.
-5. **Siguiente** avanza; tocar un paso de la ruta salta a él.
+5. El panel **Siguiente** muestra el próximo paso y, al tocarlo, avanza a él. La flecha de su izquierda retrocede, y tocar un paso de la ruta salta a él.
 6. Al tocar el ejercicio actual se abre su ficha: posturas e instrucciones en español, texto original de la pizarra y campos para corregirlo. Las lecturas dudosas se marcan con **Revisar**. Las notas de la pizarra no se recogen.
 
 La captura y su entrenamiento, con el avance y las correcciones, persisten al recargar. Volver a leer la pizarra reemplaza el entrenamiento. La foto se envía al proveedor únicamente al pulsar el botón. La aplicación no guarda fotos ni respuestas en el servidor ni las escribe en logs. Vercel y el proveedor aplican sus propias políticas de tratamiento de datos.

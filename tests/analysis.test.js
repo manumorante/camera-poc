@@ -91,6 +91,15 @@ test('treats a lone number as repetitions unless the whiteboard writes sets', as
   assert.deepEqual(blocks[0].exercises.map(({ sets, reps }) => [sets, reps]), [['', '8'], ['3', ''], ['3', '']]);
 });
 
+test('does not give a whole block the time of one exercise', async () => {
+  const exercises = [{ name: 'Remo', reps: "5'" }, { name: 'Movilidad de cadera' }];
+  mock.method(globalThis, 'fetch', async () => reply({ blocks: [
+    { instructions: "5'", exercises }, { instructions: '3 rondas', exercises },
+  ] }));
+  const { blocks } = await readWhiteboard(jpeg, 'test-token');
+  assert.deepEqual(blocks.map(({ instructions }) => instructions), ['', '3 rondas']);
+});
+
 test('explains when the photo has no exercises', async () => {
   mock.method(globalThis, 'fetch', async () => reply({ title: '', blocks: [] }));
   const response = await handler.fetch(request());

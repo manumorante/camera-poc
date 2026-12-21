@@ -37,12 +37,11 @@
     <section id="training" class="training" aria-labelledby="workout-title" hidden>
       <header><h1 id="workout-title"></h1><p id="training-status" role="status"></p><button id="close-training" type="button">Foto</button></header>
       <section id="now" class="now" aria-label="Ahora" aria-live="polite"></section>
-      <section id="next" class="next" aria-label="Siguiente"></section>
-      <nav id="route" class="route" aria-label="Ruta completa"></nav>
       <div class="controls">
         <button id="previous-step" type="button" aria-label="Paso anterior">←</button>
-        <button id="next-step" type="button">Siguiente →</button>
+        <button id="next-step" class="next" type="button"></button>
       </div>
+      <nav id="route" class="route" aria-label="Ruta completa"></nav>
       <a class="credit" href="https://repdb.co">Exercise data by RepDB (repdb.co)</a>
     </section>
     <dialog id="exercise" aria-label="Ficha del ejercicio">

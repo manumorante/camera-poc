@@ -72,7 +72,7 @@ async function main() {
         && parts.every(({ top, left, bottom, right }) => top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth);
     };
     assert.match(await now.textContent(), /Fuerza.*Peso muerto rumano.*4 × 10.*60 kg.*Revisar/);
-    assert.match(await page.locator('#next').textContent(), /Ejercicio inventado.*3 × 45 s/);
+    assert.match(await page.locator('#next-step').textContent(), /Ejercicio inventado.*3 × 45 s/);
     assert.deepEqual(await route.locator('h3').allTextContents(), ['Fuerza', 'Cardio']);
     assert.equal(await route.locator('li').count(), 3);
     assert(!(await page.locator('#training').innerText()).includes('alert(1)'));
@@ -81,6 +81,15 @@ async function main() {
       await page.waitForFunction(fitsScreen, null, { timeout: 5000 })
         .catch(() => assert.fail(`No cabe en ${viewport.width} × ${viewport.height}`));
     }
+
+    // One exercise or two look the same: only their number changes.
+    const rowSizes = () => now.locator('.exercise').evaluateAll((rows) => rows.map((row) => [
+      row.querySelector('.figure').offsetWidth, getComputedStyle(row.querySelector('.name')).fontSize,
+    ].join()));
+    const [single] = await rowSizes();
+    await route.getByRole('button', { name: /Burpees/ }).click();
+    assert.deepEqual(await rowSizes(), [single, single]);
+    await route.getByRole('button', { name: /Peso muerto/ }).click();
 
     // The details hold the figure, the steps, the transcription and the corrections.
     await now.locator('.figure img').waitFor();
