@@ -1,10 +1,16 @@
 import { openCamera, stopCamera, captureImage, cameraErrorMessage } from './camera.js';
 import { loadCapture, saveCapture } from './capture-store.js';
 import { analyzeImage } from './analyze-image.js';
-import { showWorkout } from './workout-table.js';
+import { showWorkout } from './workout-view.js';
+import { keepAwake } from './keep-awake.js';
 
 const ANALYSIS_TIMEOUT = 55_000;
 
+const page = document.querySelector('main');
+const training = document.querySelector('#training');
+const trainingStatus = document.querySelector('#training-status');
+const openTrainingButton = document.querySelector('#open-training');
+const closeTrainingButton = document.querySelector('#close-training');
 const video = document.querySelector('#video');
 const preview = document.querySelector('#preview');
 const placeholder = document.querySelector('#placeholder');
@@ -16,12 +22,12 @@ const downloadLink = document.querySelector('#download');
 const analysisPanel = document.querySelector('#analysis');
 const analyzeButton = document.querySelector('#analyze');
 const analysisStatus = document.querySelector('#analysis-status');
-const analysisResult = document.querySelector('#analysis-result');
 
 /**
  * What the page is doing. Only `idle` accepts a new photo or analysis.
+ * `training` shows the workout full screen, instead of the camera page.
  * `closing` waits for a camera that was dismissed while it was still opening.
- * @type {'restoring'|'idle'|'opening'|'closing'|'framing'|'capturing'|'saving'|'analyzing'}
+ * @type {'restoring'|'idle'|'opening'|'closing'|'framing'|'capturing'|'saving'|'analyzing'|'training'}
  */
 let mode = 'restoring';
 let stream = null;
@@ -34,6 +40,10 @@ function render() {
   const cameraReady = mode === 'framing' || mode === 'capturing';
   const cameraVisible = cameraReady || mode === 'opening';
   const captureVisible = Boolean(currentCapture) && !cameraVisible;
+
+  page.hidden = mode === 'training';
+  training.hidden = mode !== 'training';
+  keepAwake(mode === 'training');
 
   video.hidden = !cameraVisible;
   preview.hidden = !captureVisible;
@@ -52,7 +62,8 @@ function render() {
   analysisPanel.setAttribute('aria-busy', String(mode === 'analyzing'));
   analyzeButton.disabled = !idle;
   analyzeButton.textContent = currentCapture?.workout ? 'Volver a leer la pizarra' : 'Leer pizarra';
-  analysisResult.hidden = !currentCapture?.workout || mode === 'analyzing';
+  openTrainingButton.hidden = !currentCapture?.workout;
+  openTrainingButton.disabled = !idle;
 }
 
 function setMode(nextMode) {
@@ -67,16 +78,21 @@ function setCapture(capture) {
   downloadLink.href = preview.src;
   downloadLink.download = capture.file.name;
   analysisStatus.textContent = '';
-  if (capture.workout) showWorkout(analysisResult, capture.workout, saveWorkout);
 }
 
-/** The workout is stored with its photo, so edits survive a reload. */
+/** The workout is stored with its photo, so progress and edits survive a reload. */
 async function saveWorkout() {
   try {
     await saveCapture(currentCapture);
+    trainingStatus.textContent = '';
   } catch {
-    analysisStatus.textContent = 'No se pudo guardar la tabla en este navegador.';
+    trainingStatus.textContent = 'No se pudo guardar en este navegador.';
   }
+}
+
+function openTraining() {
+  showWorkout(currentCapture.workout, saveWorkout);
+  setMode('training');
 }
 
 function closeCamera() {
@@ -141,16 +157,16 @@ async function analyzePhoto() {
 
   try {
     currentCapture.workout = await analyzeImage(currentCapture.file, analysisController.signal);
-    showWorkout(analysisResult, currentCapture.workout, saveWorkout);
-    analysisStatus.textContent = 'Pizarra leída. Compárala con la foto y corrige lo que haga falta.';
+    analysisStatus.textContent = '';
+    openTraining();
     await saveWorkout();
   } catch (error) {
     analysisStatus.textContent = error.name === 'AbortError'
       ? 'La lectura se ha interrumpido. Puedes volver a intentarlo.'
       : error.message;
+    setMode('idle');
   } finally {
     clearTimeout(timeout);
-    setMode('idle');
   }
 }
 
@@ -161,15 +177,19 @@ async function restoreCapture() {
       setCapture(capture);
       status.textContent = `Última imagen recuperada · ${capture.width} × ${capture.height}.`;
     }
+    setMode('idle');
+    if (capture?.workout) openTraining();
   } catch {
+    setMode('idle');
     status.textContent = 'El almacenamiento local no está disponible. Puedes capturar y descargar la imagen.';
   }
-  setMode('idle');
 }
 
 startButton.addEventListener('click', startCamera);
 captureButton.addEventListener('click', takePhoto);
 analyzeButton.addEventListener('click', analyzePhoto);
+openTrainingButton.addEventListener('click', openTraining);
+closeTrainingButton.addEventListener('click', () => setMode('idle'));
 cancelButton.addEventListener('click', () => {
   closeCamera();
   status.textContent = 'Cámara cerrada.';

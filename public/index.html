@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#101619">
     <title>Camera POC</title>
     <link rel="stylesheet" href="./style.css">
@@ -10,7 +10,7 @@
   </head>
   <body>
     <main>
-      <header><span class="eyebrow">CAMERA / POC 03</span><h1>De la pizarra a la tabla.</h1><p>Haz una foto al entrenamiento y léelo sin descifrar la letra.</p></header>
+      <header><span class="eyebrow">CAMERA / POC 03</span><h1>De la pizarra al entreno.</h1><p>Haz una foto al entrenamiento y léelo sin descifrar la letra.</p></header>
       <section class="viewfinder" aria-label="Vista de la cámara">
         <div id="placeholder"><span class="camera-icon" aria-hidden="true">◎</span><p>Todo empieza con una foto de la pizarra.</p></div>
         <video id="video" autoplay muted playsinline hidden></video>
@@ -26,11 +26,37 @@
       <section id="analysis" class="analysis" aria-labelledby="analysis-heading" hidden>
         <h2 id="analysis-heading">Entrenamiento</h2>
         <p class="hint">Al leerla, se envía una copia de la foto a la IA de OpenAI a través de Vercel.</p>
-        <button id="analyze" type="button">Leer pizarra</button>
+        <div class="actions">
+          <button id="open-training" type="button" hidden>Ver entrenamiento</button>
+          <button id="analyze" type="button">Leer pizarra</button>
+        </div>
         <p id="analysis-status" role="status" aria-live="polite"></p>
-        <div id="analysis-result" class="workout" hidden></div>
       </section>
-      <footer>La última foto y su tabla se guardan en este navegador. La IA puede equivocarse: revisa ejercicios, repeticiones y pesos.</footer>
+      <footer>La última foto y su entrenamiento se guardan en este navegador. La IA puede equivocarse: revisa ejercicios, repeticiones y pesos. Figuras e instrucciones: <a href="https://repdb.co">Exercise data by RepDB (repdb.co)</a>.</footer>
     </main>
+    <section id="training" class="training" aria-labelledby="workout-title" hidden>
+      <header><h1 id="workout-title"></h1><p id="training-status" role="status"></p><button id="close-training" type="button">Foto</button></header>
+      <section id="now" class="now" aria-label="Ahora" aria-live="polite"></section>
+      <section id="next" class="next" aria-label="Siguiente"></section>
+      <nav id="route" class="route" aria-label="Ruta completa"></nav>
+      <div class="controls">
+        <button id="previous-step" type="button" aria-label="Paso anterior">←</button>
+        <button id="next-step" type="button">Siguiente →</button>
+      </div>
+      <a class="credit" href="https://repdb.co">Exercise data by RepDB (repdb.co)</a>
+    </section>
+    <dialog id="exercise" aria-label="Ficha del ejercicio">
+      <div id="exercise-images"></div>
+      <form id="exercise-form" method="dialog">
+        <label class="wide">Ejercicio<input name="name" autocomplete="off"></label>
+        <label>Series<input name="sets" autocomplete="off"></label>
+        <label>Reps<input name="reps" autocomplete="off"></label>
+        <label>Peso<input name="load" autocomplete="off"></label>
+        <p id="exercise-original" class="hint wide"></p>
+        <button class="wide" autofocus>Listo</button>
+      </form>
+      <ol id="exercise-steps"></ol>
+      <p class="hint">Dibujo orientativo. Para la técnica, pregunta a tu entrenador.</p>
+    </dialog>
   </body>
 </html>
