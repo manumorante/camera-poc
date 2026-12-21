@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
-  "buildCommand": "",
+  "installCommand": "npm install --omit=dev",
+  "buildCommand": "npm run build",
   "outputDirectory": "public",
   "functions": {
     "api/analyze.js": { "maxDuration": 60 }

@@ -1,3 +1,5 @@
+import { exerciseFigure } from './exercise-figure.js';
+
 const COLUMNS = [
   { field: 'sets', label: 'Series' },
   { field: 'reps', label: 'Reps' },
@@ -11,6 +13,7 @@ function element(tag, { children = [], ...properties } = {}) {
 }
 
 function exerciseRow(exercise, onEdit) {
+  const figure = exerciseFigure(exercise);
   const badge = element('span', { className: 'badge', textContent: 'Revisar', hidden: !exercise.uncertain });
 
   const editor = (field, label, className) => {
@@ -25,6 +28,13 @@ function exerciseRow(exercise, onEdit) {
     return input;
   };
 
+  const name = editor('name', 'Nombre', 'name');
+  name.addEventListener('change', () => {
+    // The English name described the exercise before the correction.
+    exercise.nameEn = '';
+    figure.update();
+    onEdit();
+  });
   const notes = editor('notes', 'Notas', 'notes');
   notes.placeholder = 'Notas';
   return element('tr', {
@@ -32,7 +42,8 @@ function exerciseRow(exercise, onEdit) {
       element('th', {
         scope: 'row',
         children: [
-          editor('name', 'Nombre', 'name'),
+          figure.button,
+          name,
           element('span', { className: 'original', textContent: `«${exercise.original}»`, hidden: !exercise.original }),
           badge,
           notes,

@@ -30,7 +30,14 @@
         <p id="analysis-status" role="status" aria-live="polite"></p>
         <div id="analysis-result" class="workout" hidden></div>
       </section>
-      <footer>La última foto y su tabla se guardan en este navegador. La IA puede equivocarse: revisa ejercicios, repeticiones y pesos.</footer>
+      <footer>La última foto y su tabla se guardan en este navegador. La IA puede equivocarse: revisa ejercicios, repeticiones y pesos. Figuras e instrucciones: <a href="https://repdb.co">Exercise data by RepDB (repdb.co)</a>.</footer>
+      <dialog id="exercise" aria-labelledby="exercise-name">
+        <h2 id="exercise-name"></h2>
+        <div id="exercise-images"></div>
+        <ol id="exercise-steps"></ol>
+        <p class="hint">Dibujo orientativo. Para la técnica, pregunta a tu entrenador.</p>
+        <form method="dialog"><button>Cerrar</button></form>
+      </dialog>
     </main>
   </body>
 </html>

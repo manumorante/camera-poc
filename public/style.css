@@ -7,7 +7,8 @@ h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -.05em
 header > p, footer { color: #a7b3b4; line-height: 1.6; }
 .viewfinder { margin-top: 30px; aspect-ratio: 4 / 3; background: #192226; border: 1px solid #334145; border-radius: 20px; overflow: hidden; display: grid; place-items: center; }
 .viewfinder > * { grid-area: 1 / 1; }
-video, img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+footer a { color: inherit; }
+.viewfinder video, .viewfinder img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
 #placeholder { color: #a7b3b4; text-align: center; padding: 16px; }
 .camera-icon { display: block; font-size: 4rem; color: #abdfbc; }
 #status { min-height: 3em; font-size: .9rem; line-height: 1.5; color: #c1cdcd; }
@@ -20,7 +21,7 @@ footer { font-size: .8rem; margin-top: 28px; }
 .analysis { margin-top: 28px; padding-top: 24px; border-top: 1px solid #334145; }
 .analysis h2 { font-size: 1.25rem; margin: 0 0 10px; }
 .hint, #analysis-status { color: #a7b3b4; font-size: .85rem; line-height: 1.6; }
-.analysis button { width: 100%; margin-top: 8px; }
+#analyze { width: 100%; margin-top: 8px; }
 .workout { margin-top: 20px; }
 .workout-title { font-weight: 650; }
 .workout-notes { color: #c1cdcd; line-height: 1.6; }
@@ -37,6 +38,15 @@ footer { font-size: .8rem; margin-top: 28px; }
 .workout textarea:focus-visible { outline-width: 2px; outline-offset: 0; }
 .workout .name { font-weight: 650; }
 .workout .notes { font-size: 1rem; color: #c1cdcd; }
+.figure { display: block; width: 76px; margin: 0 5px 6px; padding: 0; border-radius: 10px; background: none; overflow: hidden; }
+.figure img { display: block; width: 100%; height: auto; }
+dialog { width: min(560px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 20px; border: 1px solid #445256; border-radius: 16px; background: #192226; color: inherit; }
+dialog::backdrop { background: #000a; }
+dialog h2 { margin: 0 0 14px; font-size: 1.25rem; }
+dialog ol { padding-left: 1.4em; line-height: 1.6; }
+dialog button { width: 100%; }
+#exercise-images { display: flex; gap: 8px; }
+#exercise-images img { flex: 1; min-width: 0; max-width: 320px; margin: auto; height: auto; border-radius: 10px; }
 .original { display: block; padding: 0 5px; color: #a7b3b4; font-size: .8rem; overflow-wrap: anywhere; }
 .badge { display: inline-block; margin: 4px 5px; padding: 2px 8px; border-radius: 99px; background: #f4d58a; color: #33260a; font-size: .75rem; font-weight: 650; }
 [hidden] { display: none !important; }

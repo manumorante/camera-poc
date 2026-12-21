@@ -10,6 +10,7 @@ Haz una foto a la pizarra del gimnasio y pulsa **Leer pizarra** para obtener el 
 2. Captura la foto: la cámara se apaga y el JPEG queda guardado en IndexedDB, reemplazando la captura anterior.
 3. Pulsa **Leer pizarra**: se envía una copia reducida a la función `/api/analyze`, que consulta GPT-4.1 mini mediante Vercel AI Gateway.
 4. La tabla aparece debajo: ejercicio, texto original, series, repeticiones, peso y notas, agrupados por bloques. Las lecturas dudosas se marcan con **Revisar**. Todas las celdas se pueden corregir.
+5. Los ejercicios reconocidos muestran una figura. Al tocarla aparecen las posturas y las instrucciones en español.
 
 La captura y su tabla, con las correcciones, persisten al recargar. Volver a leer la pizarra reemplaza la tabla. La foto se envía al proveedor únicamente al pulsar el botón. La aplicación no guarda fotos ni respuestas en el servidor ni las escribe en logs. Vercel y el proveedor aplican sus propias políticas de tratamiento de datos.
 
@@ -20,13 +21,16 @@ La captura y su tabla, con las correcciones, persisten al recargar. Volver a lee
 - `public/src/capture-store.js`: última captura y su tabla en IndexedDB.
 - `public/src/analyze-image.js`: redimensionado y llamada al backend.
 - `public/src/workout-table.js`: tabla editable del entrenamiento.
+- `public/src/match-exercise.js`: busca la figura de cada ejercicio. Si no hay una coincidencia clara, no muestra ninguna.
+- `public/src/exercise-figure.js`: miniatura y ficha del ejercicio.
+- `scripts/build-catalog.js`: genera `public/catalog/` con las figuras y las instrucciones.
 - `public/src/app.js`: coordinación de la interfaz.
 - `api/analyze.js`: endpoint POST, validación y autenticación.
 - `server/read-whiteboard.js`: instrucciones y esquema para el modelo, validación de la respuesta y errores del proveedor.
 - `server/rate-limit.js`: límite básico de ráfagas por instancia.
 - `tests/`: pruebas de API y navegador.
 
-JavaScript nativo, Node.js 24 y `fetch`. Sin framework ni dependencias de ejecución. Las credenciales y los módulos del servidor quedan fuera de `public/`.
+JavaScript nativo, Node.js 24 y `fetch`. Sin framework. La única dependencia es el catálogo de ejercicios, que se copia al publicar. Las credenciales y los módulos del servidor quedan fuera de `public/`.
 
 ## Configuración de IA
 
@@ -45,14 +49,17 @@ Configura secretos en Vercel o en un archivo `.env.local` ignorado por Git. Si c
 Solo cámara e interfaz, sin backend:
 
 ```sh
+npm install
+npm run build
 python3 -m http.server 8000 --directory public
 ```
 
 Aplicación completa: usa `vercel dev` con el proyecto enlazado y las credenciales de desarrollo configuradas. En móvil se necesita HTTPS; `localhost` permite usar la cámara en desarrollo.
 
-Pruebas del backend, sin red ni consumo de IA:
+Pruebas del backend y de la búsqueda de figuras, sin consumo de IA:
 
 ```sh
+npm install
 npm test
 ```
 
@@ -67,6 +74,10 @@ npm run test:e2e
 La E2E cubre captura, descarga, parada de cámara, persistencia, sustitución de foto, lectura correcta y fallida, corrección de la tabla, texto renderizado sin HTML y diseño móvil. `CHROMIUM_PATH` permite usar un navegador instalado.
 
 GitHub Actions ejecuta ambas pruebas en cada pull request y en cada cambio de `main`, sin llamar a la IA.
+
+## Figuras
+
+Exercise data by [RepDB](https://repdb.co). Las figuras y las instrucciones se usan con su [licencia gratuita](https://www.npmjs.com/package/@repdb/exercises), que exige un enlace visible y no permite redistribuir el catálogo. Por eso `public/catalog/` no se guarda en este repositorio. Los dibujos son orientativos y algunos son imprecisos.
 
 ## Límites del POC
 

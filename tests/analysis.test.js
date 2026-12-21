@@ -38,7 +38,7 @@ test('rejects invalid images and oversized bodies before contacting the provider
   assert.equal(provider.mock.callCount(), 0);
 });
 
-const exercise = { name: 'Peso muerto rumano', original: 'RDL 4x10 60kg', sets: '4', reps: '10', load: '60 kg', notes: '', uncertain: false };
+const exercise = { name: 'Peso muerto rumano', nameEn: 'Romanian Deadlift', original: 'RDL 4x10 60kg', sets: '4', reps: '10', load: '60 kg', notes: '', uncertain: false };
 
 function reply(workout) {
   return Response.json({ choices: [{ message: { content: JSON.stringify(workout) } }], internal: 'private' });
@@ -76,7 +76,7 @@ test('drops unknown fields, wrong types and empty rows', async () => {
     blocks: [{
       name: '',
       instructions: '',
-      exercises: [{ name: 'Plancha', original: '', sets: '', reps: '', load: '', notes: '', uncertain: false }],
+      exercises: [{ name: 'Plancha', nameEn: '', original: '', sets: '', reps: '', load: '', notes: '', uncertain: false }],
     }],
   });
 });

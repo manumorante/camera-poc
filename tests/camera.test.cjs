@@ -48,8 +48,8 @@ async function main() {
         title: 'Pierna',
         notes: 'Descanso 2 min entre bloques',
         blocks: [{ name: 'Circuito', instructions: '3 rondas', exercises: [
-          { name: 'Peso muerto rumano', original: 'RDL <script>alert(1)</script>', sets: '4', reps: '10', load: '60 kg', notes: '', uncertain: true },
-          { name: 'Plancha', original: 'plancha', sets: '3', reps: '45 s', load: '', notes: 'Descanso 30 s', uncertain: false },
+          { name: 'Peso muerto rumano', nameEn: 'Romanian Deadlift', original: 'RDL <script>alert(1)</script>', sets: '4', reps: '10', load: '60 kg', notes: '', uncertain: true },
+          { name: 'Ejercicio inventado', nameEn: 'Made Up Exercise', original: 'plancha', sets: '3', reps: '45 s', load: '', notes: 'Descanso 30 s', uncertain: false },
         ] }],
       } } });
     });
@@ -63,6 +63,20 @@ async function main() {
     assert.equal(await page.locator('.workout-notes').textContent(), 'Descanso 2 min entre bloques');
     assert.equal(await page.locator('#analysis-result script').count(), 0);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+    // Known exercises have a figure with instructions; unknown ones have none.
+    await page.locator('.figure:visible').first().waitFor();
+    assert.equal(await page.locator('.figure:visible').count(), 1);
+    await page.locator('.figure:visible').click();
+    assert.equal(await page.locator('#exercise-name').textContent(), 'Peso Muerto Rumano');
+    assert(await page.locator('#exercise-steps li').count() > 0);
+    await page.waitForFunction(() => [...document.querySelectorAll('#exercise-images img')].every((img) => img.naturalWidth > 0));
+    assert.equal(await page.locator('#exercise-images img').count(), 2);
+    await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    assert(await page.locator('#exercise').isHidden());
+    await page.getByLabel('Nombre de Ejercicio inventado').fill('Plancha');
+    await page.getByLabel('Nombre de Ejercicio inventado').blur();
+    await page.waitForFunction(() => document.querySelectorAll('.figure:not([hidden])').length === 2);
 
     // Corrections clear the warning and survive a reload.
     await page.getByLabel('Reps de Peso muerto rumano').fill('12');
@@ -144,7 +158,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Permite el acceso'));
     assert(await page.locator('#start').isEnabled());
     assert.deepEqual(errors, []);
-    console.log('PASS: camera, persistence, download, workout table and edits, analysis error, safe text rendering, leaving the page, mobile layout.');
+    console.log('PASS: camera, persistence, download, workout table, figures and edits, analysis error, safe text rendering, leaving the page, mobile layout.');
   } finally {
     await browser?.close();
     server.kill();
