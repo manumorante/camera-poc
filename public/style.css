@@ -23,6 +23,7 @@ footer { font-size: .8rem; margin-top: 28px; }
 .analysis button { width: 100%; margin-top: 8px; }
 .workout { margin-top: 20px; }
 .workout-title { font-weight: 650; }
+.workout-notes { color: #c1cdcd; line-height: 1.6; }
 .block { margin-top: 16px; padding: 14px; background: #192226; border-radius: 12px; }
 .block h3 { margin: 0 0 4px; font-size: 1rem; }
 .instructions { margin: 0 0 8px; color: #abdfbc; font-size: .9rem; }

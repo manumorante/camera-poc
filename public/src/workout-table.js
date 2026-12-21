@@ -69,5 +69,6 @@ export function showWorkout(container, workout, onEdit) {
   container.replaceChildren(
     element('p', { className: 'workout-title', textContent: workout.title, hidden: !workout.title }),
     ...workout.blocks.map((block) => blockSection(block, onEdit)),
+    element('p', { className: 'workout-notes', textContent: workout.notes, hidden: !workout.notes }),
   );
 }

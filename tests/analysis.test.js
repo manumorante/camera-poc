@@ -52,13 +52,13 @@ test('sends the JPEG to a fixed model endpoint and returns only the workout', as
     assert.equal(body.max_tokens, 3000);
     assert.equal(body.response_format.json_schema.strict, true);
     assert.equal(body.messages[1].content[1].image_url.url, `data:image/jpeg;base64,${jpeg.toString('base64')}`);
-    return reply({ title: ' Pierna ', blocks: [{ name: 'A', instructions: '', exercises: [exercise] }] });
+    return reply({ title: ' Pierna ', notes: 'Descanso 2 min', blocks: [{ name: 'A', instructions: '', exercises: [exercise] }] });
   });
   const response = await handler.fetch(request());
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await response.json(), {
-    workout: { title: 'Pierna', blocks: [{ name: 'A', instructions: '', exercises: [exercise] }] },
+    workout: { title: 'Pierna', notes: 'Descanso 2 min', blocks: [{ name: 'A', instructions: '', exercises: [exercise] }] },
   });
   assert.equal(provider.mock.callCount(), 1);
 });
@@ -72,6 +72,7 @@ test('drops unknown fields, wrong types and empty rows', async () => {
   }));
   assert.deepEqual(await readWhiteboard(jpeg, 'test-token'), {
     title: '',
+    notes: '',
     blocks: [{
       name: '',
       instructions: '',

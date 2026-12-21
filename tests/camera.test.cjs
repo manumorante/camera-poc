@@ -46,6 +46,7 @@ async function main() {
       assert.equal(route.request().headers()['content-type'], 'image/jpeg');
       await route.fulfill({ json: { workout: {
         title: 'Pierna',
+        notes: 'Descanso 2 min entre bloques',
         blocks: [{ name: 'Circuito', instructions: '3 rondas', exercises: [
           { name: 'Peso muerto rumano', original: 'RDL <script>alert(1)</script>', sets: '4', reps: '10', load: '60 kg', notes: '', uncertain: true },
           { name: 'Plancha', original: 'plancha', sets: '3', reps: '45 s', load: '', notes: 'Descanso 30 s', uncertain: false },
@@ -59,6 +60,7 @@ async function main() {
     assert.equal(await page.locator('#analysis-result tbody tr').count(), 2);
     assert.equal(await page.locator('.original').first().textContent(), '«RDL <script>alert(1)</script>»');
     assert.equal(await page.locator('.badge:visible').count(), 1);
+    assert.equal(await page.locator('.workout-notes').textContent(), 'Descanso 2 min entre bloques');
     assert.equal(await page.locator('#analysis-result script').count(), 0);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
