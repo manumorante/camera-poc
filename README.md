@@ -35,6 +35,7 @@ La captura y su entrenamiento, con el avance y las correcciones, persisten al re
 - `server/read-whiteboard.js`: petición a la IA y errores del proveedor.
 - `server/whiteboard-prompt.js`: instrucciones y esquema para el modelo.
 - `server/parse-workout.js`: validación y correcciones de la respuesta.
+- `server/dose.js`: compara cantidades escritas de formas distintas.
 - `server/analysis-error.js`: errores que se pueden mostrar al usuario.
 - `server/rate-limit.js`: límite básico de ráfagas por instancia.
 - `tests/`: pruebas de API y navegador.
@@ -82,6 +83,15 @@ npm run test:e2e
 
 Están en `tests/browser/`, una por comportamiento: cámara, lectura, pantalla del entreno y ficha del ejercicio. `CHROMIUM_PATH` permite usar un navegador instalado.
 
+Evaluación de la lectura con ocho pizarras simuladas (`evals/`):
+
+```sh
+npm run eval                    # las ocho, unos 0,01 $
+npm run eval -- URL 7-hybryd    # otra versión publicada, solo una pizarra
+```
+
+Usa la IA de verdad a través de la app publicada, así que gasta y no se ejecuta en GitHub. Admite 10 lecturas por minuto. Conviene pasarla antes y después de cambiar las instrucciones o el modelo. Para añadir una pizarra, guarda la foto en `evals/boards/` y lo que dice en `evals/boards.json`; el repositorio es público, así que no debe verse a nadie en la foto.
+
 Linter y formato con [Biome](https://biomejs.dev):
 
 ```sh
@@ -101,6 +111,6 @@ Exercise data by [RepDB](https://repdb.co). Las figuras y las instrucciones se u
 - Respuesta limitada a 3000 tokens; timeout del proveedor de 45 segundos; petición del navegador de 55 segundos. Sin reintentos automáticos.
 - Límite básico de 10 análisis/minuto por instancia. **No es un límite global de gasto ni una protección distribuida contra abuso.** El proyecto tiene en AI Gateway un presupuesto de 1 $ al mes, configurado en Vercel y no en este repositorio. El endpoint es público: antes de ampliar su uso, añade autenticación o rate limiting distribuido.
 - Errores de permisos, formato, tamaño, conexión, créditos y proveedor se muestran en pantalla. El resultado se inserta como texto, nunca como HTML.
-- Las pruebas usan respuestas simuladas. Queda validar la lectura con fotos de pizarras reales.
+- Las pizarras de la evaluación son simuladas. Queda validar la lectura con fotos de pizarras reales.
 
 Documentación: [OIDC en AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) · [Imágenes con Chat Completions](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/images).

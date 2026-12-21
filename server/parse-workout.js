@@ -1,4 +1,5 @@
 import { AnalysisError } from './analysis-error.js';
+import { normalizeDose } from './dose.js';
 import { EXERCISE_TEXT_FIELDS, PARTS } from './whiteboard-prompt.js';
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '');
@@ -13,7 +14,8 @@ function fixLoneNumber(exercise) {
 
 /** In "5' row + hip mobility", the time belongs to the row, but the model sometimes gives it to the block too. */
 function fixCopiedDose(block) {
-  const isCopied = block.exercises.some(({ reps }) => reps && reps === block.instructions);
+  const dose = normalizeDose(block.instructions);
+  const isCopied = block.exercises.some(({ reps }) => reps && normalizeDose(reps) === dose);
   return isCopied ? { ...block, instructions: '' } : block;
 }
 
