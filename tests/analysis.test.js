@@ -66,7 +66,7 @@ test('sends the JPEG to a fixed model endpoint and returns only the workout', as
 test('drops unknown fields, wrong types and empty rows', async () => {
   mock.method(globalThis, 'fetch', async () => reply({
     blocks: [
-      { exercises: [{ name: 'Plancha', reps: 45, extra: 'x', uncertain: 'yes' }, {}, null] },
+      { exercises: [{ name: 'plancha', reps: 45, extra: 'x', uncertain: 'yes' }, {}, null] },
       { name: 'Vacío', exercises: 'none' },
     ],
   }));

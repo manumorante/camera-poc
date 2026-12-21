@@ -7,9 +7,9 @@ La letra es manuscrita. Los ejercicios pueden estar en español, en inglés o me
 Ejercicios:
 - name: nombre completo y habitual del ejercicio en español de España, con las abreviaturas desarrolladas y sin perder detalles como "inclinado", "a una mano" o el material. Si se usa más en inglés, déjalo en inglés.
 - original: la línea tal como está escrita en la pizarra, sin corregir ni traducir.
-- sets, reps, load: solo lo escrito para ese ejercicio. En "5x6", sets es "5" y reps es "6". Un número suelto antes o después del ejercicio son repeticiones, nunca series: en "15 fondos" o "fondos 15", reps es "15" y sets es "". Los tiempos, distancias y calorías también van en reps con su unidad: "45 s", "200 m", "20 cal". load es el peso o porcentaje, como "60 kg" o "70 %".
+- sets, reps, load: solo lo escrito para ese ejercicio. En "5x6", sets es "5" y reps es "6". Un número suelto antes o después del ejercicio son repeticiones, nunca series: en "15 fondos" o "fondos 15", reps es "15" y sets es "". Una secuencia con guiones como "10-8-6" va entera en reps, con sets "". Los tiempos, distancias y calorías también van en reps con su unidad: "45 s", "200 m", "20 cal". load es el peso o porcentaje, como "60 kg" o "70 %".
 - notes: descanso, tempo, RIR, RPE, "por lado", "al fallo", una segunda tanda de series y otras indicaciones del ejercicio. No repitas aquí lo que ya está en otro campo.
-- Si una línea une varios ejercicios con "+" o "y", crea un elemento para cada uno. Si comparten repeticiones, ponlas en todos.
+- Cada elemento de exercises es un solo ejercicio. "12-9-6 thruster + pull up" son dos elementos, "Thruster" y "Pull up", ambos con reps "12-9-6" y el mismo original. Si la línea empieza por un título, como "Core:", ese título es un bloque nuevo.
 - uncertain: true si dudas de la lectura de cualquier dato, del significado de una abreviatura o de a qué campo corresponde.
 
 Bloques:
@@ -61,6 +61,7 @@ export class AnalysisError extends Error {
 }
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '');
+const capitalize = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 
 /** Keeps only known fields, so the page can rely on the shape whatever the model returns. */
 function parseWorkout(content) {
@@ -80,6 +81,7 @@ function parseWorkout(content) {
     exercises: (Array.isArray(block?.exercises) ? block.exercises : [])
       .map((exercise) => ({
         ...Object.fromEntries(EXERCISE_TEXT_FIELDS.map((field) => [field, clean(exercise?.[field])])),
+        name: capitalize(clean(exercise?.name)),
         uncertain: exercise?.uncertain === true,
       }))
       .filter((exercise) => exercise.name || exercise.original),
