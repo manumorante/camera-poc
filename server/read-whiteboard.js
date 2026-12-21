@@ -4,6 +4,8 @@ const DEFAULT_MODEL = 'openai/gpt-4.1-mini';
 const INSTRUCTIONS = `Eres un experto en leer pizarras de gimnasio. Transcribe el entrenamiento de la foto a los campos pedidos.
 La letra es manuscrita. Los ejercicios pueden estar en español, en inglés o mezclados, completos o abreviados.
 
+Primero copia en lines todas las líneas de la pizarra, de arriba abajo, sin saltarte ninguna. Después reparte cada una de esas líneas en el resto de campos: ninguna puede quedarse fuera.
+
 Ejercicios:
 - name: nombre completo y habitual del ejercicio en español de España, con las abreviaturas desarrolladas y sin perder detalles como "inclinado", "a una mano" o el material. Si se usa más en inglés, déjalo en inglés.
 - nameEn: el mismo ejercicio con su nombre inglés más habitual, en singular y con el material solo si está escrito, como "Incline Dumbbell Press" o "Rowing Machine". Sin series, repeticiones ni explicaciones.
@@ -36,6 +38,8 @@ const object = (properties) => ({
   additionalProperties: false,
 });
 const WORKOUT_SCHEMA = object({
+  // Not returned to the page: copying every line first keeps the model from skipping some.
+  lines: { type: 'array', items: text },
   title: text,
   notes: text,
   blocks: {

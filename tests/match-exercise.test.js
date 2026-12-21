@@ -19,6 +19,9 @@ test('finds the figure from the usual English names', () => {
     'Face Pull': 'Cable Face Pull',
     Dips: 'Chest Dips',
     'Row erg': 'Rowing Machine',
+    'Lunges per leg': 'Lunge',
+    'Run 200 m': 'Running',
+    'Triceps Rope Extension': 'Cable Tricep Pushdown',
     'Double unders': 'Jump Rope',
     'Assault Bike': 'Air Bike',
   };

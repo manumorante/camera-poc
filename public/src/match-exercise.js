@@ -27,6 +27,9 @@ const SYNONYMS = [
   [/\b(skipping|double unders?|skipping rope)\b/g, 'jump rope'],
   [/\b(ab|abs) (wheel|roller)( roll ?outs?)?\b/g, 'ab wheel'],
   [/\b(calories|cal)\b/g, ''],
+  [/\b(per|each|por|cada) (leg|side|arm|pierna|lado|brazo)\b/g, ''],
+  [/\b\d+ ?(m|km|kg|s|min|metros)\b/g, ''],
+  [/\b(triceps? rope|rope triceps?) (extension|pushdown)s?\b/g, 'cable pushdown'],
   [/\b(assault|echo|fan) bike\b/g, 'air bike'],
   [/\bincline (barbell |dumbbell )?bench press\b/g, 'incline $1press'],
   // What a trainer usually means when only the short name is written.
@@ -51,7 +54,7 @@ const singular = (word) => (word.length > 3 && word.endsWith('s') && !word.endsW
 
 function parse(name) {
   let text = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  for (const [pattern, word] of SYNONYMS) text = text.replace(pattern, word);
+  for (const [pattern, word] of SYNONYMS) text = text.replace(pattern, word).trim();
   const words = [...new Set(text.split(' ').filter((word) => word && !NOISE.has(word)).map(singular))];
   return {
     movement: words.filter((word) => !EQUIPMENT.includes(word)).sort().join(' '),
