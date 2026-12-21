@@ -8,7 +8,6 @@ const MIN_ROW_HEIGHT = 40;
 
 const title = document.querySelector('#workout-title');
 const now = document.querySelector('#now');
-const next = document.querySelector('#next');
 const route = document.querySelector('#route');
 const previousButton = document.querySelector('#previous-step');
 const nextButton = document.querySelector('#next-step');
@@ -75,12 +74,14 @@ function fitNow() {
 const roomObserver = new ResizeObserver(fitNow);
 
 function showNext(step) {
-  next.replaceChildren(
-    element('h2', { textContent: 'Siguiente' }),
+  nextButton.disabled = !step;
+  nextButton.replaceChildren(
+    element('span', { className: 'label', textContent: 'Siguiente' }),
     ...(step ? [
       ...step.exercises.slice(0, 1).map(exerciseFigure),
       element('span', { className: 'name', textContent: stepName(step) }),
       element('span', { className: 'dose', textContent: stepDose(step) }),
+      element('span', { className: 'arrow', textContent: '→', ariaHidden: 'true' }),
     ] : [element('span', { className: 'name', textContent: 'Nada más: este es el último.' })]),
   );
 }
@@ -123,7 +124,6 @@ function render() {
   showNext(steps[workout.step + 1]);
   showRoute();
   previousButton.disabled = workout.step === 0;
-  nextButton.disabled = workout.step === steps.length - 1;
 }
 
 function changed() {

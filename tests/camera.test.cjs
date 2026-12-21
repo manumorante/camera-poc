@@ -72,7 +72,7 @@ async function main() {
         && parts.every(({ top, left, bottom, right }) => top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth);
     };
     assert.match(await now.textContent(), /Fuerza.*Peso muerto rumano.*4 × 10.*60 kg.*Revisar/);
-    assert.match(await page.locator('#next').textContent(), /Ejercicio inventado.*3 × 45 s/);
+    assert.match(await page.locator('#next-step').textContent(), /Ejercicio inventado.*3 × 45 s/);
     assert.deepEqual(await route.locator('h3').allTextContents(), ['Fuerza', 'Cardio']);
     assert.equal(await route.locator('li').count(), 3);
     assert(!(await page.locator('#training').innerText()).includes('alert(1)'));
