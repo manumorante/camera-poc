@@ -65,6 +65,8 @@ npm run test:e2e
 
 La E2E cubre captura, descarga, parada de cámara, persistencia, sustitución de foto, análisis correcto y fallido, texto renderizado sin HTML y diseño móvil. `CHROMIUM_PATH` permite usar un navegador instalado.
 
+GitHub Actions ejecuta ambas pruebas en cada pull request y en cada cambio de `main`, sin llamar a la IA.
+
 ## Límites del POC
 
 - Copia enviada con lado máximo de 1280 px; JPEG de hasta 1,5 MB. Se conserva el original.
