@@ -1,0 +1,8 @@
+{
+  "name": "camera-poc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node tests/camera.test.cjs" },
+  "devDependencies": { "playwright": "1.62.1" }
+}
