@@ -15,6 +15,10 @@ Haz una foto a la pizarra del gimnasio y pulsa **Leer pizarra** para ver el entr
 
 La captura y su entrenamiento, con el avance y las correcciones, persisten al recargar. Volver a leer la pizarra reemplaza el entrenamiento. La foto se envía al proveedor únicamente al pulsar el botón. La aplicación no guarda fotos ni respuestas en el servidor ni las escribe en logs. Vercel y el proveedor aplican sus propias políticas de tratamiento de datos.
 
+## Entreno de ejemplo
+
+[`/?demo`](https://camera-poc-seven.vercel.app/?demo) abre una clase completa sin foto ni IA, para trabajar en la interfaz. No toca el entrenamiento guardado y empieza de cero al recargar.
+
 ## Estructura
 
 - `public/`: interfaz estática.
@@ -24,6 +28,7 @@ La captura y su entrenamiento, con el avance y las correcciones, persisten al re
 - `public/src/workout-steps.js`: divide el entrenamiento en pasos y partes.
 - `public/src/workout-view.js`: pantalla del entreno: ahora, siguiente y ruta.
 - `public/src/fit-exercises.js`: ajusta filas y texto al espacio disponible.
+- `public/src/demo-workout.js`: entreno de ejemplo.
 - `public/src/keep-awake.js`: mantiene la pantalla encendida durante el entreno.
 - `public/src/dom.js`: creación de elementos.
 - `public/src/match-exercise.js`: busca la figura de cada ejercicio. Si no hay una coincidencia clara, no muestra ninguna.

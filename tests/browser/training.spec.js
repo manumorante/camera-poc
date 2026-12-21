@@ -1,4 +1,4 @@
-import { expect, openWithPhoto, storedCapture, test, WORKOUT } from './fixtures.js';
+import { expect, fitsScreen, openWithPhoto, storedCapture, test, WORKOUT } from './fixtures.js';
 
 test.beforeEach(({ page }) => openWithPhoto(page, WORKOUT));
 
@@ -33,10 +33,12 @@ test('moves with the arrows and the route, and keeps the progress after a reload
   await expect(now.locator('.exercise')).toHaveCount(2);
 });
 
-test('does not zoom with quick taps on the arrows', async ({ page }) => {
-  for (const id of ['#previous-step', '#next-step']) {
-    await expect(page.locator(id)).toHaveCSS('touch-action', 'manipulation');
-  }
+test('does not zoom with a double tap anywhere', async ({ page }) => {
+  await page.locator('#now .exercise').click();
+  const zoomable = await page
+    .locator('html, body *')
+    .evaluateAll((nodes) => nodes.filter((node) => getComputedStyle(node).touchAction !== 'manipulation').length);
+  expect(zoomable).toBe(0);
 });
 
 test('goes to the photo and back', async ({ page }) => {
@@ -56,29 +58,16 @@ test('gives one exercise and two the same size', async ({ page }) => {
         text: getComputedStyle(node.querySelector('.name')).fontSize,
       })),
     );
+  // The sizes are set just before the browser paints, so the first measure can be too early.
+  await expect.poll(async () => (await sizes())[0].figure).toBeGreaterThan(0);
   const [single] = await sizes();
   await page
     .locator('#route')
     .getByRole('button', { name: /Burpees/ })
     .click();
   await expect(rows).toHaveCount(2);
-  expect(await sizes()).toEqual([single, single]);
+  await expect.poll(sizes).toEqual([single, single]);
 });
-
-/** Whether every part of the training screen is visible without scrolling. */
-function fitsScreen() {
-  const { scrollWidth, scrollHeight } = document.documentElement;
-  const list = document.querySelector('#now .exercises');
-  const parts = [...document.querySelectorAll('#training > *, #now .exercise')].map((node) =>
-    node.getBoundingClientRect(),
-  );
-  return (
-    list.scrollHeight <= list.clientHeight + 1 &&
-    scrollWidth <= innerWidth &&
-    scrollHeight <= innerHeight &&
-    parts.every(({ top, left, bottom, right }) => top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth)
-  );
-}
 
 for (const [width, height] of [
   [390, 844],
