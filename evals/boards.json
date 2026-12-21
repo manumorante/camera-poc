@@ -1,0 +1,130 @@
+{
+  "1-facil": [
+    {
+      "part": "Fuerza",
+      "exercises": [
+        ["sentadilla", "4", "8", "80 kg"],
+        ["peso muerto rumano", "3", "10", "60 kg"],
+        ["zancada", "3", "12 por lado", ""],
+        ["prensa", "4", "12", ""],
+        ["plancha", "3", "45 s", ""]
+      ]
+    }
+  ],
+  "2-abreviada": [
+    {
+      "part": "Fuerza",
+      "exercises": [
+        ["press (de )?banca", "5", "5", "75 %"],
+        ["remo", "4", "8", ""],
+        ["fondos", "3", "fallo", ""],
+        ["curl.*bicep", "3", "12", ""]
+      ]
+    },
+    {
+      "part": "Fuerza",
+      "instructions": "3",
+      "exercises": [["press.*inclinado", "", "10", ""], ["face pull", "", "15", ""]]
+    }
+  ],
+  "3-wod": [
+    {
+      "part": "Cardio",
+      "instructions": "AMRAP 12 min",
+      "exercises": [
+        ["swing", "", "10", "24 kg"],
+        ["burpee", "", "8", ""],
+        ["carrera|run", "", "200 m", ""],
+        ["toes to bar", "", "12", ""]
+      ]
+    },
+    { "part": "Fuerza", "exercises": [["peso muerto|deadlift", "", "5-5-3-3-1", ""]] },
+    { "instructions": "EMOM 8 min", "exercises": [["handstand push|pino", "", "3", ""]] }
+  ],
+  "4-dificil": [
+    {
+      "part": "Fuerza",
+      "exercises": [
+        ["bulgara", "3", "10 por lado", "2x14"],
+        ["peso muerto rumano.*pierna|single leg", "3", "8", ""],
+        ["dominada", "4", "AMRAP", ""],
+        ["press militar|overhead press", "4", "6", "40"],
+        ["hip thrust", "4", "12", "100 kg"],
+        ["pallof", "3", "12 por lado", ""]
+      ]
+    },
+    { "part": "Cardio", "exercises": [["wall ball", "", "21-15-9", ""], ["remo|row", "", "21-15-9 cal", ""]] }
+  ],
+  "5-nueva": [
+    { "part": "Calentamiento", "exercises": [["bici", "", "5 min", ""]] },
+    {
+      "part": "Fuerza",
+      "exercises": [
+        ["press militar", "4", "6-8", "40 kg"],
+        ["apertura", "3", "15", ""],
+        ["triceps", "3", "12", ""],
+        ["elevacion(es)? lateral", "4", "15", "6 kg"]
+      ]
+    },
+    { "exercises": [["hollow", "3", "30 s", ""], ["dead bug", "3", "10", ""]] }
+  ],
+  "6-nueva": [
+    {
+      "part": "Fuerza",
+      "exercises": [
+        ["dominada|pull up", "5", "5", "10 kg"],
+        ["remo.*barra|barbell row", "4", "10", ""],
+        ["jalon|pulldown", "3", "12", ""],
+        ["curl.*martillo", "3", "10 por lado", ""]
+      ]
+    },
+    {
+      "part": "Cardio",
+      "instructions": "4",
+      "exercises": [
+        ["box jump|salto.*cajon", "", "15", ""],
+        ["toes to bar", "", "12", ""],
+        ["remo|row", "", "9 cal", ""]
+      ]
+    }
+  ],
+  "7-hybryd": [
+    { "part": "Calentamiento", "exercises": [["remo|row", "", "5 min", ""], ["cadera|hip", "", "", ""]] },
+    {
+      "part": "Fuerza",
+      "exercises": [
+        ["sentadilla|squat", "5", "5", "75 %"],
+        ["press militar", "4", "8", "40 kg"],
+        ["dominada", "4", "6", ""]
+      ]
+    },
+    {
+      "part": "Cardio",
+      "instructions": "AMRAP 15 min",
+      "exercises": [
+        ["swing", "", "10", "24 kg"],
+        ["wall ball", "", "12", ""],
+        ["carrera|run", "", "200 m", ""],
+        ["burpee", "", "8", ""]
+      ]
+    }
+  ],
+  "8-larga": [
+    {
+      "part": "Calentamiento",
+      "instructions": "3 rondas",
+      "exercises": [["sentadilla", "", "10", ""], ["flexion", "", "10", ""], ["plancha", "", "30 s", ""]]
+    },
+    {
+      "part": "Completa",
+      "instructions": "5 rondas",
+      "exercises": [
+        ["carrera|run", "", "400 m", ""],
+        ["peso muerto|deadlift", "", "10", "80 kg"],
+        ["remo|row", "", "15 cal", ""],
+        ["zancada", "", "12 por lado", ""],
+        ["push press", "", "10", "40 kg"]
+      ]
+    }
+  ]
+}

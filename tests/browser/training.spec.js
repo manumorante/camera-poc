@@ -33,6 +33,12 @@ test('moves with the arrows and the route, and keeps the progress after a reload
   await expect(now.locator('.exercise')).toHaveCount(2);
 });
 
+test('does not zoom with quick taps on the arrows', async ({ page }) => {
+  for (const id of ['#previous-step', '#next-step']) {
+    await expect(page.locator(id)).toHaveCSS('touch-action', 'manipulation');
+  }
+});
+
 test('goes to the photo and back', async ({ page }) => {
   await page.locator('#close-training').click();
   await expect(page.locator('#preview')).toBeVisible();
