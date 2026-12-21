@@ -29,7 +29,7 @@ JavaScript nativo, Node.js 24 y `fetch`. Sin framework ni dependencias de ejecuc
 
 ## Configuración de IA
 
-En Vercel, la función obtiene el token OIDC de cada petición y lo utiliza en AI Gateway. No se envían credenciales al navegador. El equipo debe tener AI Gateway activado y crédito disponible; el código no activa pagos ni recargas.
+En Vercel, la función obtiene el token OIDC de cada petición y lo utiliza en AI Gateway. No se envían credenciales al navegador. El equipo debe tener una tarjeta añadida en AI Gateway (necesaria incluso para el crédito gratuito) y crédito disponible; el código no activa pagos ni recargas.
 
 Variables opcionales del servidor:
 
@@ -69,8 +69,8 @@ La E2E cubre captura, descarga, parada de cámara, persistencia, sustitución de
 
 - Copia enviada con lado máximo de 1280 px; JPEG de hasta 1,5 MB. Se conserva el original.
 - Respuesta limitada a 350 tokens; timeout del proveedor de 25 segundos; petición del navegador de 35 segundos. Sin reintentos automáticos.
-- Límite básico de 10 análisis/minuto por instancia. **No es un límite global de gasto ni una protección distribuida contra abuso.** El endpoint es público: antes de ampliar su uso, configura un presupuesto del proyecto en AI Gateway y autenticación o rate limiting distribuido.
+- Límite básico de 10 análisis/minuto por instancia. **No es un límite global de gasto ni una protección distribuida contra abuso.** El proyecto tiene en AI Gateway un presupuesto de 1 $ al mes, configurado en Vercel y no en este repositorio. El endpoint es público: antes de ampliar su uso, añade autenticación o rate limiting distribuido.
 - Errores de permisos, formato, tamaño, conexión, créditos y proveedor se muestran en pantalla. El resultado se inserta como texto, nunca como HTML.
-- Las pruebas de backend pasan. La prueba E2E requiere un Chromium funcional y aún debe ejecutarse; queda validar Safari/iPhone y Android con cámara física.
+- Las pruebas de backend y la E2E pasan, y el análisis real responde en producción con una imagen de prueba. Queda validar Safari/iPhone y Android con cámara física.
 
 Documentación: [OIDC en AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) · [Imágenes con Chat Completions](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/images).
