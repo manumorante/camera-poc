@@ -493,3 +493,8 @@ dialog ol {
     padding: 32px 18px;
   }
 }
+/* Quick taps on the arrows must not zoom the page. Pinching still does. */
+html,
+button {
+  touch-action: manipulation;
+}
