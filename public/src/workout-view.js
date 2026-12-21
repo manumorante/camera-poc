@@ -1,10 +1,10 @@
 import { element } from './dom.js';
 import { exerciseFigure } from './exercise-catalog.js';
 import { openExercise } from './exercise-details.js';
-import { doseText, workoutRoute, workoutSteps } from './workout-steps.js';
+import { keepFitting } from './fit-exercises.js';
+import { doseText, exerciseName, stepDose, stepName, workoutRoute, workoutSteps } from './workout-steps.js';
 
 const CLASS_NAME = 'HYBRYD';
-const MIN_ROW_HEIGHT = 40;
 
 const title = document.querySelector('#workout-title');
 const now = document.querySelector('#now');
@@ -15,11 +15,6 @@ const nextButton = document.querySelector('#next-step');
 let workout = null;
 let steps = [];
 let onChange = null;
-
-const exerciseName = (exercise) => exercise.name || exercise.original;
-const stepName = ({ exercises }) => exercises.map(exerciseName).join(' + ');
-const stepDose = ({ exercises, instructions }) =>
-  exercises.length > 1 ? instructions : [doseText(exercises[0]), exercises[0].load].filter(Boolean).join(' · ');
 
 function exerciseCard(exercise) {
   return element('button', {
@@ -47,30 +42,8 @@ function showNow(step) {
     element('h2', { textContent: heading || 'Ahora' }),
     element('div', { className: 'exercises', children: step.exercises.map(exerciseCard) }),
   );
-  roomObserver.disconnect();
-  roomObserver.observe(now.querySelector('.exercises'));
+  keepFitting(now.querySelector('.exercises'));
 }
-
-/** Pairs the rows of a long circuit if they are too low, then shrinks the text until it fits, down to half its size. */
-function fitNow() {
-  const list = now.querySelector('.exercises');
-  const count = list.children.length;
-  const paired = count > 2 && list.clientHeight / count < MIN_ROW_HEIGHT;
-  list.classList.toggle('paired', paired);
-  now.style.setProperty('--rows', paired ? Math.ceil(count / 2) : count);
-
-  // Browsers round these heights, so one pixel of difference is not an overflow.
-  const overflows = () =>
-    [list, ...list.querySelectorAll('.exercise')].some((node) => node.scrollHeight > node.clientHeight + 1);
-  let scale = 1;
-  do {
-    now.style.setProperty('--scale', scale);
-    scale -= 0.1;
-  } while (scale >= 0.5 && overflows());
-}
-
-// The room changes when the phone turns.
-const roomObserver = new ResizeObserver(fitNow);
 
 function showNext(step) {
   nextButton.disabled = !step;

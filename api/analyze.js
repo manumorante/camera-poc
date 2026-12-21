@@ -1,5 +1,6 @@
+import { AnalysisError } from '../server/analysis-error.js';
 import { createRateLimiter } from '../server/rate-limit.js';
-import { AnalysisError, readWhiteboard } from '../server/read-whiteboard.js';
+import { readWhiteboard } from '../server/read-whiteboard.js';
 
 const MAX_IMAGE_BYTES = 1_500_000;
 const allowRequest = createRateLimiter();

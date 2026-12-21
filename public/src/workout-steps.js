@@ -27,3 +27,10 @@ export function doseText({ sets, reps }) {
   if (sets) return `${sets} series`;
   return /^\d+$/.test(reps) ? `${reps} reps` : reps;
 }
+
+export const exerciseName = (exercise) => exercise.name || exercise.original;
+/** "Burpees + Dominadas" for a circuit. */
+export const stepName = ({ exercises }) => exercises.map(exerciseName).join(' + ');
+/** What to do in a step, briefly: the rounds or clock of a circuit, or the dose and load of an exercise. */
+export const stepDose = ({ exercises, instructions }) =>
+  exercises.length > 1 ? instructions : [doseText(exercises[0]), exercises[0].load].filter(Boolean).join(' · ');

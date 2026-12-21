@@ -23,6 +23,7 @@ La captura y su entrenamiento, con el avance y las correcciones, persisten al re
 - `public/src/analyze-image.js`: redimensionado y llamada al backend.
 - `public/src/workout-steps.js`: divide el entrenamiento en pasos y partes.
 - `public/src/workout-view.js`: pantalla del entreno: ahora, siguiente y ruta.
+- `public/src/fit-exercises.js`: ajusta filas y texto al espacio disponible.
 - `public/src/keep-awake.js`: mantiene la pantalla encendida durante el entreno.
 - `public/src/dom.js`: creación de elementos.
 - `public/src/match-exercise.js`: busca la figura de cada ejercicio. Si no hay una coincidencia clara, no muestra ninguna.
@@ -31,7 +32,10 @@ La captura y su entrenamiento, con el avance y las correcciones, persisten al re
 - `scripts/build-catalog.js`: genera `public/catalog/` con las figuras y las instrucciones.
 - `public/src/app.js`: coordinación de la interfaz.
 - `api/analyze.js`: endpoint POST, validación y autenticación.
-- `server/read-whiteboard.js`: instrucciones y esquema para el modelo, validación de la respuesta y errores del proveedor.
+- `server/read-whiteboard.js`: petición a la IA y errores del proveedor.
+- `server/whiteboard-prompt.js`: instrucciones y esquema para el modelo.
+- `server/parse-workout.js`: validación y correcciones de la respuesta.
+- `server/analysis-error.js`: errores que se pueden mostrar al usuario.
 - `server/rate-limit.js`: límite básico de ráfagas por instancia.
 - `tests/`: pruebas de API y navegador.
 
