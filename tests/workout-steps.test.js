@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { doseText, workoutRoute, workoutSteps } from '../public/src/workout-steps.js';
+import { doseText, stepDose, stepName, workoutRoute, workoutSteps } from '../public/src/workout-steps.js';
 
 const exercises = (...names) => names.map((name) => ({ name }));
 
@@ -38,4 +38,13 @@ test('writes sets and repetitions briefly', () => {
     [dose('4', '8'), dose('', '10'), dose('3', ''), dose('', '200 m'), dose('', '')],
     ['4 × 8', '10 reps', '3 series', '200 m', ''],
   );
+});
+
+test('names and summarises a step', () => {
+  const squat = { name: 'Sentadilla', sets: '5', reps: '5', load: '75 %' };
+  const unread = { name: '', original: 'xx 10', sets: '', reps: '10', load: '' };
+  const single = { instructions: 'EMOM 8 min', exercises: [squat] };
+  const circuit = { instructions: '3 rondas', exercises: [squat, unread] };
+  assert.deepEqual([stepName(single), stepDose(single)], ['Sentadilla', '5 × 5 · 75 %']);
+  assert.deepEqual([stepName(circuit), stepDose(circuit)], ['Sentadilla + xx 10', '3 rondas']);
 });
