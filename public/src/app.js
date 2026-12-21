@@ -2,6 +2,8 @@ import { openCamera, stopCamera, captureImage, cameraErrorMessage } from './came
 import { loadCapture, saveCapture } from './capture-store.js';
 import { analyzeImage } from './analyze-image.js';
 
+const ANALYSIS_TIMEOUT = 35_000;
+
 const video = document.querySelector('#video');
 const preview = document.querySelector('#preview');
 const placeholder = document.querySelector('#placeholder');
@@ -15,122 +17,121 @@ const analyzeButton = document.querySelector('#analyze');
 const analysisStatus = document.querySelector('#analysis-status');
 const analysisResult = document.querySelector('#analysis-result');
 
+/**
+ * What the page is doing. Only `idle` accepts a new photo or analysis.
+ * `closing` waits for a camera that was dismissed while it was still opening.
+ * @type {'restoring'|'idle'|'opening'|'closing'|'framing'|'capturing'|'saving'|'analyzing'}
+ */
+let mode = 'restoring';
 let stream = null;
-let previewUrl = null;
-let requestVersion = 0;
-let cameraOpening = false;
 let currentCapture = null;
 let analysisController = null;
 
-function renderIdle() {
-  video.hidden = true;
-  preview.hidden = !previewUrl;
-  placeholder.hidden = Boolean(previewUrl);
-  startButton.hidden = false;
-  startButton.disabled = cameraOpening || Boolean(analysisController);
-  startButton.textContent = previewUrl ? 'Hacer otra foto' : 'Activar cámara';
-  captureButton.hidden = true;
-  captureButton.disabled = true;
-  cancelButton.hidden = true;
-  downloadLink.hidden = !previewUrl;
-  analysisPanel.hidden = !currentCapture;
-  analyzeButton.disabled = cameraOpening || Boolean(analysisController);
+/** The only place that shows, hides, enables or disables elements. */
+function render() {
+  const idle = mode === 'idle';
+  const cameraReady = mode === 'framing' || mode === 'capturing';
+  const cameraVisible = cameraReady || mode === 'opening';
+  const captureVisible = Boolean(currentCapture) && !cameraVisible;
+
+  video.hidden = !cameraVisible;
+  preview.hidden = !captureVisible;
+  placeholder.hidden = cameraVisible || captureVisible;
+
+  startButton.hidden = cameraReady;
+  startButton.disabled = !idle;
+  startButton.textContent = currentCapture ? 'Hacer otra foto' : 'Activar cámara';
+  captureButton.hidden = !cameraReady;
+  captureButton.disabled = mode !== 'framing';
+  cancelButton.hidden = !cameraReady;
+  cancelButton.disabled = mode !== 'framing';
+  downloadLink.hidden = !captureVisible;
+
+  analysisPanel.hidden = !captureVisible;
+  analysisPanel.setAttribute('aria-busy', String(mode === 'analyzing'));
+  analyzeButton.disabled = !idle;
+  analysisResult.hidden = !analysisResult.textContent;
 }
 
-function showCapture(capture) {
+function setMode(nextMode) {
+  mode = nextMode;
+  render();
+}
+
+function setCapture(capture) {
+  if (currentCapture) URL.revokeObjectURL(preview.src);
   currentCapture = capture;
-  analysisResult.textContent = '';
-  analysisResult.hidden = true;
-  analysisStatus.textContent = '';
-  analyzeButton.textContent = 'Analizar foto';
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = URL.createObjectURL(capture.file);
-  preview.src = previewUrl;
-  downloadLink.href = previewUrl;
+  preview.src = URL.createObjectURL(capture.file);
+  downloadLink.href = preview.src;
   downloadLink.download = capture.file.name;
-  renderIdle();
+  analyzeButton.textContent = 'Analizar foto';
+  analysisStatus.textContent = '';
+  analysisResult.textContent = '';
 }
 
 function closeCamera() {
-  requestVersion += 1;
   stopCamera(stream, video);
   stream = null;
-  renderIdle();
+  setMode(mode === 'opening' ? 'closing' : 'idle');
+}
+
+function closeActiveCamera() {
+  if (!stream && mode !== 'opening') return;
+  closeCamera();
+  status.textContent = 'Cámara cerrada. Puedes volver a activarla.';
 }
 
 async function startCamera() {
-  const version = ++requestVersion;
-  cameraOpening = true;
-  startButton.disabled = true;
+  setMode('opening');
   status.textContent = 'Abriendo cámara…';
-  video.hidden = false;
-  preview.hidden = true;
-  placeholder.hidden = true;
-  downloadLink.hidden = true;
-  analysisPanel.hidden = true;
   try {
     const openedStream = await openCamera(video);
-    if (version !== requestVersion || document.hidden) {
+    if (mode === 'closing') {
       stopCamera(openedStream, video);
+      setMode('idle');
       return;
     }
     stream = openedStream;
-    startButton.hidden = true;
-    captureButton.hidden = false;
-    captureButton.disabled = false;
-    cancelButton.hidden = false;
+    setMode('framing');
     status.textContent = 'Encuadra la imagen y captura la foto.';
   } catch (error) {
-    if (version !== requestVersion) return;
-    renderIdle();
-    status.textContent = cameraErrorMessage(error);
-  } finally {
-    cameraOpening = false;
-    startButton.disabled = false;
-    analyzeButton.disabled = Boolean(analysisController);
+    if (mode !== 'closing') status.textContent = cameraErrorMessage(error);
+    setMode('idle');
   }
 }
 
 async function takePhoto() {
-  captureButton.disabled = true;
-  cancelButton.disabled = true;
+  setMode('capturing');
   try {
     const capture = await captureImage(video);
     closeCamera();
-    showCapture(capture);
-    startButton.disabled = true;
-    analyzeButton.disabled = true;
-    status.textContent = 'Guardando imagen…';
-    try {
-      await saveCapture(capture);
-      status.textContent = `Imagen guardada · ${capture.width} × ${capture.height} · Lista para analizar.`;
-    } catch {
-      status.textContent = 'Imagen capturada. No se pudo guardar en el navegador: descárgala para conservarla.';
-    }
+    setCapture(capture);
   } catch (error) {
+    setMode(stream ? 'framing' : 'idle');
     status.textContent = cameraErrorMessage(error);
-    captureButton.disabled = false;
-  } finally {
-    startButton.disabled = false;
-    analyzeButton.disabled = false;
-    cancelButton.disabled = false;
+    return;
   }
+
+  setMode('saving');
+  status.textContent = 'Guardando imagen…';
+  try {
+    await saveCapture(currentCapture);
+    status.textContent = `Imagen guardada · ${currentCapture.width} × ${currentCapture.height} · Lista para analizar.`;
+  } catch {
+    status.textContent = 'Imagen capturada. No se pudo guardar en el navegador: descárgala para conservarla.';
+  }
+  setMode('idle');
 }
 
 async function analyzePhoto() {
-  if (!currentCapture || analysisController) return;
   analysisController = new AbortController();
-  const timeout = setTimeout(() => analysisController?.abort(), 35_000);
-  startButton.disabled = true;
-  analyzeButton.disabled = true;
-  analysisPanel.setAttribute('aria-busy', 'true');
-  analysisResult.hidden = true;
+  const timeout = setTimeout(() => analysisController.abort(), ANALYSIS_TIMEOUT);
   analysisStatus.textContent = 'Analizando la foto…';
+  analysisResult.textContent = '';
+  setMode('analyzing');
 
   try {
-    const text = await analyzeImage(currentCapture.file, analysisController.signal);
-    analysisResult.textContent = text;
-    analysisResult.hidden = false;
+    analysisResult.textContent = await analyzeImage(currentCapture.file, analysisController.signal);
     analysisStatus.textContent = 'Análisis completado.';
     analyzeButton.textContent = 'Volver a analizar';
   } catch (error) {
@@ -139,11 +140,21 @@ async function analyzePhoto() {
       : error.message;
   } finally {
     clearTimeout(timeout);
-    analysisController = null;
-    analysisPanel.setAttribute('aria-busy', 'false');
-    startButton.disabled = false;
-    analyzeButton.disabled = false;
+    setMode('idle');
   }
+}
+
+async function restoreCapture() {
+  try {
+    const capture = await loadCapture();
+    if (capture) {
+      setCapture(capture);
+      status.textContent = `Última imagen recuperada · ${capture.width} × ${capture.height}.`;
+    }
+  } catch {
+    status.textContent = 'El almacenamiento local no está disponible. Puedes capturar y descargar la imagen.';
+  }
+  setMode('idle');
 }
 
 startButton.addEventListener('click', startCamera);
@@ -153,31 +164,13 @@ cancelButton.addEventListener('click', () => {
   closeCamera();
   status.textContent = 'Cámara cerrada.';
 });
-
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && (stream || cameraOpening)) {
-    closeCamera();
-    status.textContent = 'Cámara cerrada. Puedes volver a activarla.';
-  }
+  if (document.hidden) closeActiveCamera();
 });
 window.addEventListener('pagehide', () => {
   analysisController?.abort();
-  closeCamera();
+  closeActiveCamera();
 });
 
-async function restoreCapture() {
-  startButton.disabled = true;
-  try {
-    const capture = await loadCapture();
-    if (capture) {
-      showCapture(capture);
-      status.textContent = `Última imagen recuperada · ${capture.width} × ${capture.height}.`;
-    }
-  } catch {
-    status.textContent = 'El almacenamiento local no está disponible. Puedes capturar y descargar la imagen.';
-  } finally {
-    startButton.disabled = false;
-  }
-}
-
+render();
 restoreCapture();
