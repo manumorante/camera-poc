@@ -58,13 +58,15 @@ test('gives one exercise and two the same size', async ({ page }) => {
         text: getComputedStyle(node.querySelector('.name')).fontSize,
       })),
     );
+  // The sizes are set just before the browser paints, so the first measure can be too early.
+  await expect.poll(async () => (await sizes())[0].figure).toBeGreaterThan(0);
   const [single] = await sizes();
   await page
     .locator('#route')
     .getByRole('button', { name: /Burpees/ })
     .click();
   await expect(rows).toHaveCount(2);
-  expect(await sizes()).toEqual([single, single]);
+  await expect.poll(sizes).toEqual([single, single]);
 });
 
 for (const [width, height] of [
