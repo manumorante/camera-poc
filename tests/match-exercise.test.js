@@ -22,6 +22,7 @@ test('finds the figure from the usual English names', () => {
     'Lunges per leg': 'Lunge',
     'Pull up pronated grip': 'Pull-Up',
     'Run 200 m': 'Running',
+    'Run 200 meters': 'Running',
     'Triceps Rope Extension': 'Cable Tricep Pushdown',
     'Double unders': 'Jump Rope',
     'Assault Bike': 'Air Bike',

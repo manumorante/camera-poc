@@ -7,7 +7,7 @@ La letra es manuscrita. Los ejercicios pueden estar en español, en inglés o me
 Primero copia en lines todas las líneas de la pizarra, de arriba abajo, sin saltarte ninguna. Después reparte en el resto de campos todos los ejercicios de esas líneas: ninguno puede quedarse fuera.
 
 Ejercicios:
-- name: nombre completo y habitual del ejercicio en español de España, con las abreviaturas desarrolladas y sin perder detalles como "inclinado", "a una mano" o el material. Si se usa más en inglés, déjalo en inglés.
+- name: nombre completo y habitual del ejercicio en español de España, con las abreviaturas desarrolladas y sin perder detalles como "inclinado", "a una mano" o el material. Si se usa más en inglés, déjalo en inglés, como "Wall ball", "Burpees" o "Push press". No incluyas repeticiones, distancias, tiempos ni pesos: "200m run 24kg" es solo "Carrera".
 - nameEn: el mismo ejercicio con su nombre inglés más habitual, en singular y con el material solo si está escrito, como "Incline Dumbbell Press" o "Rowing Machine". Sin series, repeticiones ni explicaciones.
 - original: la línea tal como está escrita en la pizarra, sin corregir ni traducir.
 - sets, reps, load: solo lo escrito para ese ejercicio. En "5x6", sets es "5" y reps es "6". Un número suelto antes o después del ejercicio son repeticiones, nunca series: en "15 fondos" o "fondos 15", reps es "15" y sets es "". Una secuencia con guiones como "10-8-6" va entera en reps, con sets "". Los tiempos, distancias y calorías también van en reps con su unidad: "45 s", "200 m", "20 cal". Si se hace por lado, pierna o brazo, añádelo a reps: "10 por lado". load es el peso o porcentaje, como "60 kg" o "70 %".

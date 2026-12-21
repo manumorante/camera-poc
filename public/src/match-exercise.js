@@ -29,7 +29,7 @@ const SYNONYMS = [
   [/\b(calories|cal)\b/g, ''],
   [/\b(pronated|overhand|prono|prona)( grip)?\b/g, ''],
   [/\b(per|each|por|cada) (leg|side|arm|pierna|lado|brazo)\b/g, ''],
-  [/\b\d+ ?(m|km|kg|s|min|metros)\b/g, ''],
+  [/\b\d+ ?(m|km|kg|s|min|metros|meters?)\b/g, ''],
   [/\b(triceps? rope|rope triceps?) (extension|pushdown)s?\b/g, 'cable pushdown'],
   [/\b(assault|echo|fan) bike\b/g, 'air bike'],
   [/\bincline (barbell |dumbbell )?bench press\b/g, 'incline $1press'],
