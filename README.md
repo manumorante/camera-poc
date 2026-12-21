@@ -1,57 +1,76 @@
 # Camera POC
 
-POC mínimo para capturar una imagen y disponer de ella para un análisis posterior. GitHub es la fuente de la verdad.
+[Abrir la web](https://camera-poc-seven.vercel.app)
 
-## Ejecutar
-
-```sh
-python3 -m http.server 8000
-```
-
-Abre http://localhost:8000. Para acceder desde un móvil, publica esta carpeta en un servidor HTTPS. Abrir el HTML como archivo o usar HTTP con la IP de tu ordenador no habilita la cámara.
+Captura una foto y pulsa **Analizar foto** para obtener una descripción breve en español. GitHub es la fuente de la verdad; Vercel despliega `main` automáticamente.
 
 ## Flujo
 
-1. Pulsa **Activar cámara** y concede permiso. Se prefiere la cámara trasera.
-2. Pulsa **Capturar foto**. Se genera un JPEG y se apaga la cámara.
-3. La foto aparece en pantalla y se guarda como última captura en IndexedDB, reemplazando la anterior.
-4. Puedes descargarla o hacer otra foto. Al recargar se recupera la última captura guardada.
+1. Activa la cámara y concede permiso. Se prefiere la trasera.
+2. Captura la foto: la cámara se apaga y el JPEG queda guardado en IndexedDB, reemplazando la captura anterior.
+3. Pulsa **Analizar foto**: se envía una copia reducida a la función `/api/analyze`, que consulta GPT-4.1 mini mediante Vercel AI Gateway.
+4. La descripción aparece debajo. Puedes volver a analizar, descargar el original o hacer otra foto.
 
-La cámara también se apaga al ocultar o abandonar la página. Los errores de permiso, dispositivo y almacenamiento se muestran en pantalla.
+La captura persiste al recargar; la descripción solo permanece durante la sesión de la página. La foto se envía al proveedor únicamente al pulsar el botón. La aplicación no guarda fotos ni respuestas en el servidor ni las escribe en logs. Vercel y el proveedor aplican sus propias políticas de tratamiento de datos.
 
 ## Estructura
 
-- `src/camera.js`: acceso a la cámara y conversión a JPEG.
-- `src/capture-store.js`: persistencia de la última captura.
-- `src/app.js`: coordinación de la interfaz.
-- `index.html` y `style.css`: página estática responsive.
+- `public/`: interfaz estática.
+- `public/src/camera.js`: cámara y captura JPEG.
+- `public/src/capture-store.js`: última captura en IndexedDB.
+- `public/src/analyze-image.js`: redimensionado y llamada al backend.
+- `public/src/app.js`: coordinación de la interfaz.
+- `api/analyze.js`: endpoint POST, validación y autenticación.
+- `server/analyze-image.js`: llamada al modelo y errores del proveedor.
+- `server/rate-limit.js`: límite básico de ráfagas por instancia.
+- `tests/`: pruebas de API y navegador.
 
-JavaScript nativo, sin framework, compilación ni dependencias de ejecución.
+JavaScript nativo, Node.js 24 y `fetch`. Sin framework ni dependencias de ejecución. Las credenciales y los módulos del servidor quedan fuera de `public/`.
 
-## Conectar el análisis
+## Configuración de IA
 
-```js
-import { loadCapture } from './src/capture-store.js';
+En Vercel, la función obtiene el token OIDC de cada petición y lo utiliza en AI Gateway. No se envían credenciales al navegador. El equipo debe tener AI Gateway activado y crédito disponible; el código no activa pagos ni recargas.
 
-const capture = await loadCapture();
-if (capture) {
-  const { file, width, height, capturedAt } = capture;
-  // file es un File JPEG, listo para un analizador local o FormData.
-}
+Variables opcionales del servidor:
+
+- `AI_GATEWAY_MODEL`: modelo con visión; por defecto `openai/gpt-4.1-mini`.
+- `AI_GATEWAY_API_KEY`: alternativa a OIDC, también útil en desarrollo local.
+- `VERCEL_OIDC_TOKEN`: token temporal de desarrollo obtenido con `vercel env pull`.
+
+Configura secretos en Vercel o en un archivo `.env.local` ignorado por Git. Si cambias de proveedor, actualiza también el aviso visible sobre el envío de la foto.
+
+## Ejecutar y probar
+
+Solo cámara e interfaz, sin backend:
+
+```sh
+python3 -m http.server 8000 --directory public
 ```
 
-Todavía no hay modelo de IA, backend ni envío de imágenes. Las fotos permanecen en el navegador de este dispositivo y origen; no se suben al repositorio. El almacenamiento del navegador puede borrarse y no sustituye una copia descargada. Las claves de servicios de IA deberán permanecer en un backend si se incorpora análisis remoto.
+Aplicación completa: usa `vercel dev` con el proyecto enlazado y las credenciales de desarrollo configuradas. En móvil se necesita HTTPS; `localhost` permite usar la cámara en desarrollo.
 
-## Verificación
+Pruebas del backend, sin red ni consumo de IA:
+
+```sh
+npm test
+```
+
+Prueba de navegador con cámara y respuestas de IA simuladas:
 
 ```sh
 npm install
 npx playwright install chromium
-npm test
+npm run test:e2e
 ```
 
-La prueba usa una cámara simulada: comprueba captura, JPEG descargable, parada de la cámara, persistencia tras recargar, reemplazo de la foto, cierre manual, permiso denegado y anchura móvil. Requiere Python 3 para servir la web. Falta validar la cámara física en Safari/iPhone y Android.
+La E2E cubre captura, descarga, parada de cámara, persistencia, sustitución de foto, análisis correcto y fallido, texto renderizado sin HTML y diseño móvil. `CHROMIUM_PATH` permite usar un navegador instalado.
 
-### Estado de validación
+## Límites del POC
 
-Sintaxis JavaScript comprobada. La prueba E2E está incluida, pero no se ha podido ejecutar en el entorno de creación por falta de un navegador funcional. Pendiente ejecutarla y validar la cámara física antes de considerar el POC verificado.
+- Copia enviada con lado máximo de 1280 px; JPEG de hasta 1,5 MB. Se conserva el original.
+- Respuesta limitada a 350 tokens; timeout del proveedor de 25 segundos; petición del navegador de 35 segundos. Sin reintentos automáticos.
+- Límite básico de 10 análisis/minuto por instancia. **No es un límite global de gasto ni una protección distribuida contra abuso.** El endpoint es público: antes de ampliar su uso, configura un presupuesto del proyecto en AI Gateway y autenticación o rate limiting distribuido.
+- Errores de permisos, formato, tamaño, conexión, créditos y proveedor se muestran en pantalla. El resultado se inserta como texto, nunca como HTML.
+- Las pruebas de backend pasan. La prueba E2E requiere un Chromium funcional y aún debe ejecutarse; queda validar Safari/iPhone y Android con cámara física.
+
+Documentación: [OIDC en AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) · [Imágenes con Chat Completions](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/images).

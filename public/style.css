@@ -17,5 +17,10 @@ button, .actions a { flex: 1 1 180px; border: 1px solid transparent; border-radi
 button:disabled { opacity: .5; cursor: wait; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 footer { font-size: .8rem; margin-top: 28px; }
+.analysis { margin-top: 28px; padding-top: 24px; border-top: 1px solid #334145; }
+.analysis h2 { font-size: 1.25rem; margin: 0 0 10px; }
+.hint, #analysis-status { color: #a7b3b4; font-size: .85rem; line-height: 1.6; }
+.analysis button { width: 100%; margin-top: 8px; }
+.analysis-result { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; padding: 20px; background: #192226; border-radius: 12px; }
 [hidden] { display: none !important; }
 @media (max-width: 420px) { main { padding: 32px 18px; } }

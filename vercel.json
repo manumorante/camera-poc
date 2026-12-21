@@ -3,5 +3,8 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "",
-  "outputDirectory": "."
+  "outputDirectory": "public",
+  "functions": {
+    "api/analyze.js": { "maxDuration": 30 }
+  }
 }

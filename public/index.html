@@ -10,7 +10,7 @@
   </head>
   <body>
     <main>
-      <header><span class="eyebrow">CAMERA / POC 01</span><h1>Captura el momento.</h1><p>Una imagen, lista para el siguiente paso.</p></header>
+      <header><span class="eyebrow">CAMERA / POC 02</span><h1>Captura. Analiza.</h1><p>Una foto y una segunda mirada.</p></header>
       <section class="viewfinder" aria-label="Vista de la cámara">
         <div id="placeholder"><span class="camera-icon" aria-hidden="true">◎</span><p>Todo empieza con una foto.</p></div>
         <video id="video" autoplay muted playsinline hidden></video>
@@ -23,7 +23,14 @@
         <button id="cancel" class="secondary" type="button" hidden>Cerrar cámara</button>
         <a id="download" class="secondary" hidden>Descargar imagen</a>
       </div>
-      <footer>La última foto se guarda en este navegador. El análisis se conectará en el siguiente paso.</footer>
+      <section id="analysis" class="analysis" aria-labelledby="analysis-heading" hidden>
+        <h2 id="analysis-heading">¿Qué hay en la foto?</h2>
+        <p class="hint">Al analizar, se envía una copia de la foto a la IA de OpenAI a través de Vercel.</p>
+        <button id="analyze" type="button">Analizar foto</button>
+        <p id="analysis-status" role="status" aria-live="polite"></p>
+        <p id="analysis-result" class="analysis-result" hidden></p>
+      </section>
+      <footer>La última foto se guarda en este navegador. La descripción de la IA puede contener errores.</footer>
     </main>
   </body>
 </html>

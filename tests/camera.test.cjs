@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 
 async function main() {
   const server = spawn('python3', ['-u', '-m', 'http.server', '0', '--bind', '127.0.0.1'], {
-    cwd: require('node:path').resolve(__dirname, '..'),
+    cwd: require('node:path').resolve(__dirname, '../public'),
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let browser;
@@ -40,12 +40,29 @@ async function main() {
     await page.reload();
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('recuperada'));
     assert(await page.locator('#preview').isVisible());
+    let analysisRequests = 0;
+    await page.route('**/api/analyze', async (route) => {
+      analysisRequests += 1;
+      assert.equal(route.request().headers()['content-type'], 'image/jpeg');
+      await route.fulfill({ json: { text: 'Una imagen de prueba. <script>alert(1)</script>' } });
+    });
+    assert.equal(analysisRequests, 0);
+    await page.locator('#analyze').click();
+    await page.waitForFunction(() => document.querySelector('#analysis-status').textContent === 'Análisis completado.');
+    assert.equal(analysisRequests, 1);
+    assert.equal(await page.locator('#analysis-result').textContent(), 'Una imagen de prueba. <script>alert(1)</script>');
+    assert.equal(await page.locator('#analysis-result script').count(), 0);
     await page.locator('#start').click();
     await page.waitForFunction(() => document.querySelector('video').readyState >= 2);
     await page.locator('#capture').click();
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Imagen guardada'));
     const latestTime = await page.evaluate(async () => (await (await import('/src/capture-store.js')).loadCapture()).capturedAt);
     assert.notEqual(latestTime, firstCapture.time);
+    assert(await page.locator('#analysis-result').isHidden());
+    await page.route('**/api/analyze', (route) => route.fulfill({ status: 503, json: { error: 'Servicio temporalmente no disponible.' } }));
+    await page.locator('#analyze').click();
+    await page.waitForFunction(() => document.querySelector('#analysis-status').textContent === 'Servicio temporalmente no disponible.');
+    assert(await page.locator('#analyze').isEnabled());
     await page.locator('#start').click();
     await page.locator('#cancel').click();
     assert.equal(await page.evaluate(() => document.querySelector('video').srcObject), null);
@@ -58,7 +75,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Permite el acceso'));
     assert(await page.locator('#start').isEnabled());
     assert.deepEqual(errors, []);
-    console.log('PASS: capture, download, camera stop, persistence, replacement, cancel, mobile layout, denied permission.');
+    console.log('PASS: camera, persistence, download, analysis success/error, safe text rendering, mobile layout.');
   } finally {
     await browser?.close();
     server.kill();
