@@ -6,6 +6,8 @@
 }
 * {
   box-sizing: border-box;
+  /* A double tap must not zoom anywhere. Pinching still does. */
+  touch-action: manipulation;
 }
 body {
   margin: 0;
@@ -492,9 +494,4 @@ dialog ol {
   main {
     padding: 32px 18px;
   }
-}
-/* Quick taps on the arrows must not zoom the page. Pinching still does. */
-html,
-button {
-  touch-action: manipulation;
 }
