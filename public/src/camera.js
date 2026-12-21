@@ -5,7 +5,12 @@ export async function openCamera(video) {
 
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: { facingMode: { ideal: 'environment' } },
+    // Many browsers default to 640 × 480; "ideal" still works on lesser cameras.
+    video: {
+      facingMode: { ideal: 'environment' },
+      width: { ideal: 1920 },
+      height: { ideal: 1080 },
+    },
   });
 
   try {
