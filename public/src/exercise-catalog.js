@@ -29,13 +29,14 @@ export function catalogImage(file, alt) {
   return element('img', { src: IMAGES_URL + file, alt, width: 512, height: 512 });
 }
 
-/** A decorative figure that stays hidden until the exercise matches one. */
+const PLACEHOLDER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <path d="M8 12h8M6 7v10M18 7v10M3 10v4M21 10v4"/></svg>`;
+
+/** A decorative figure. Its place never changes: a dumbbell fills it when the exercise has none. */
 export function exerciseFigure(exercise) {
-  const figure = element('span', { className: 'figure', hidden: true });
+  const figure = element('span', { className: 'figure', ariaHidden: 'true', innerHTML: PLACEHOLDER });
   findExercise(exercise).then((entry) => {
-    if (!entry) return;
-    figure.replaceChildren(catalogImage(entry.images.at(-1), ''));
-    figure.hidden = false;
+    if (entry) figure.replaceChildren(catalogImage(entry.images.at(-1), ''));
   });
   return figure;
 }

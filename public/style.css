@@ -40,30 +40,28 @@ dialog ol { padding-left: 1.4em; line-height: 1.6; }
 .training h1 { flex: 1; min-width: 0; margin: 0; font-size: 1.1rem; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .training > header p { margin: 0; color: #f4d58a; font-size: .8rem; }
 .training > header button { padding: 6px 14px; border-color: #445256; background: none; color: #e2eae7; font-size: .85rem; }
-.figure { display: block; overflow: hidden; border-radius: 10px; }
+.figure { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: 10px; background: #26343a; color: #6f8286; }
+.figure svg { width: 50%; }
 .figure img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .now { grid-area: now; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px; border: 2px solid #b6efc8; border-radius: 16px; background: #192226; }
 .now h2 { font-size: 1rem; }
-/* The text grows with the room left. workout-view.js lowers --scale when long names or wide fonts do not fit. */
-.now .exercises { container-type: size; flex: 1; display: grid; grid-auto-rows: minmax(min-content, 1fr); gap: 8px; min-height: 0; overflow: auto; }
-.now .exercise { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 0; border: 0; background: none; color: inherit; text-align: left; }
-.now .figure { flex: none; width: min(48cqw, 100cqh); aspect-ratio: 1; }
-.exercise-text { flex: 1; display: grid; gap: 4px; min-width: 0; overflow-wrap: break-word; line-height: 1.1; }
-.now .name { font-size: max(.7rem, min(6.4cqw, 14cqh) * var(--scale)); }
-.now .dose { font-size: max(.8rem, min(11.5cqw, 26cqh) * var(--scale)); font-weight: 800; }
-.now .load { color: #b6efc8; font-size: max(.75rem, min(7.5cqw, 17cqh) * var(--scale)); font-weight: 700; }
-.circuit .exercises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.circuit .exercise { gap: 8px; }
-.circuit .figure { width: min(21cqw, (100cqh - 16px) / var(--rows)); }
-.circuit .exercise-text { gap: 1px; }
-.circuit .dose { order: -1; font-size: max(.75rem, min(5.8cqw, 24cqh / var(--rows)) * var(--scale)); }
-.circuit .name { font-size: max(.7rem, min(4.2cqw, 18cqh / var(--rows)) * var(--scale)); }
-.circuit .load { font-size: max(.7rem, min(4.5cqw, 18cqh / var(--rows)) * var(--scale)); }
-
+/*
+ * Every exercise is the same row, alone or in a circuit: figure, name, dose and load.
+ * Rows share the height. workout-view.js pairs them when they get too low, and lowers --scale
+ * when long names or wide fonts do not fit.
+ */
+.now .exercises {  container-type: size; flex: 1; display: grid; align-content: safe center; gap: 8px; min-height: 0; overflow: auto; }
+.now .paired { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.now .exercise { --row: max(34px, (100cqh - 8px * (var(--rows) - 1)) / var(--rows)); display: flex; align-items: center; gap: 12px; min-width: 0; min-height: min(45cqw, var(--row)); border: 0; background: none; color: inherit; text-align: left; }
+.now .figure { flex: none; width: min(45cqw, var(--row)); }
+.exercise-text { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; overflow-wrap: anywhere; line-height: 1.1; }
+.now .name { flex-basis: 100%; font-size: max(.7rem, min(6.4cqw, var(--row) * .24) * var(--scale)); }
+.now .dose { font-size: max(.8rem, min(11.5cqw, var(--row) * .38) * var(--scale)); font-weight: 800; }
+.now .load { color: #b6efc8; font-size: max(.75rem, min(7.5cqw, var(--row) * .28) * var(--scale)); font-weight: 700; }
 .now .badge { padding: 1px 7px; font-size: .7rem; }
 
-.next { grid-area: next; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: #192226; }
+.next { grid-area: next; display: grid; align-content: center; min-height: 76px; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: #192226; }
 .next h2 { grid-column: 2; color: #a7b3b4; }
 .next .figure { grid-area: 1 / 1 / span 3; width: 60px; }
 .next .name { grid-column: 2; overflow: hidden; font-size: 1.1rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
@@ -80,7 +78,7 @@ dialog ol { padding-left: 1.4em; line-height: 1.6; }
 .route .done { opacity: .5; }
 .route .done .name { text-decoration: line-through; }
 .route .uncertain .name::after { content: " ?"; color: #f4d58a; font-weight: 800; }
-.route [aria-current] { background: #b6efc8; color: #102518; font-weight: 700; }
+.route [aria-current] { background: #b6efc8; color: #102518; }
 .route [aria-current] .dose, .route [aria-current] .name::after { color: inherit; }
 .controls { grid-area: controls; display: grid; grid-template-columns: 1fr 3fr; gap: 8px; }
 .controls button { padding: 12px; }
@@ -90,6 +88,7 @@ dialog ol { padding-left: 1.4em; line-height: 1.6; }
   .training { grid-template: auto minmax(0, 1fr) auto auto auto / minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: "now header" "now route" "next route" "controls route" "controls credit"; gap: 6px 12px; }
   .route { align-content: start; grid-template-columns: 1fr; max-height: none; }
   .controls button { padding: 8px; }
+  .next { min-height: 64px; }
   .next .figure { width: 48px; }
 }
 [hidden] { display: none !important; }

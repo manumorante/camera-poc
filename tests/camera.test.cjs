@@ -82,6 +82,15 @@ async function main() {
         .catch(() => assert.fail(`No cabe en ${viewport.width} × ${viewport.height}`));
     }
 
+    // One exercise or two look the same: only their number changes.
+    const rowSizes = () => now.locator('.exercise').evaluateAll((rows) => rows.map((row) => [
+      row.querySelector('.figure').offsetWidth, getComputedStyle(row.querySelector('.name')).fontSize,
+    ].join()));
+    const [single] = await rowSizes();
+    await route.getByRole('button', { name: /Burpees/ }).click();
+    assert.deepEqual(await rowSizes(), [single, single]);
+    await route.getByRole('button', { name: /Peso muerto/ }).click();
+
     // The details hold the figure, the steps, the transcription and the corrections.
     await now.locator('.figure img').waitFor();
     await now.locator('.exercise').click();
