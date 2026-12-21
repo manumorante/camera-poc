@@ -1,6 +1,6 @@
 import { element } from './dom.js';
-import { openExercise } from './exercise-details.js';
 import { exerciseFigure } from './exercise-catalog.js';
+import { openExercise } from './exercise-details.js';
 import { doseText, workoutRoute, workoutSteps } from './workout-steps.js';
 
 const CLASS_NAME = 'HYBRYD';
@@ -18,9 +18,8 @@ let onChange = null;
 
 const exerciseName = (exercise) => exercise.name || exercise.original;
 const stepName = ({ exercises }) => exercises.map(exerciseName).join(' + ');
-const stepDose = ({ exercises, instructions }) => (
-  exercises.length > 1 ? instructions : [doseText(exercises[0]), exercises[0].load].filter(Boolean).join(' · ')
-);
+const stepDose = ({ exercises, instructions }) =>
+  exercises.length > 1 ? instructions : [doseText(exercises[0]), exercises[0].load].filter(Boolean).join(' · ');
 
 function exerciseCard(exercise) {
   return element('button', {
@@ -61,8 +60,8 @@ function fitNow() {
   now.style.setProperty('--rows', paired ? Math.ceil(count / 2) : count);
 
   // Browsers round these heights, so one pixel of difference is not an overflow.
-  const overflows = () => [list, ...list.querySelectorAll('.exercise')]
-    .some((node) => node.scrollHeight > node.clientHeight + 1);
+  const overflows = () =>
+    [list, ...list.querySelectorAll('.exercise')].some((node) => node.scrollHeight > node.clientHeight + 1);
   let scale = 1;
   do {
     now.style.setProperty('--scale', scale);
@@ -77,12 +76,14 @@ function showNext(step) {
   nextButton.disabled = !step;
   nextButton.replaceChildren(
     element('span', { className: 'label', textContent: 'Siguiente' }),
-    ...(step ? [
-      ...step.exercises.slice(0, 1).map(exerciseFigure),
-      element('span', { className: 'name', textContent: stepName(step) }),
-      element('span', { className: 'dose', textContent: stepDose(step) }),
-      element('span', { className: 'arrow', textContent: '→', ariaHidden: 'true' }),
-    ] : [element('span', { className: 'name', textContent: 'Nada más: este es el último.' })]),
+    ...(step
+      ? [
+          ...step.exercises.slice(0, 1).map(exerciseFigure),
+          element('span', { className: 'name', textContent: stepName(step) }),
+          element('span', { className: 'dose', textContent: stepDose(step) }),
+          element('span', { className: 'arrow', textContent: '→', ariaHidden: 'true' }),
+        ]
+      : [element('span', { className: 'name', textContent: 'Nada más: este es el último.' })]),
   );
 }
 
@@ -106,13 +107,17 @@ function routeStep({ step, index }) {
 
 function showRoute() {
   const hadFocus = route.contains(document.activeElement);
-  route.replaceChildren(...workoutRoute(steps).map((group) => element('section', {
-    className: group.part === 'Calentamiento' ? 'warm-up' : '',
-    children: [
-      element('h3', { textContent: group.part, hidden: !group.part }),
-      element('ol', { children: group.steps.map(routeStep) }),
-    ],
-  })));
+  route.replaceChildren(
+    ...workoutRoute(steps).map((group) =>
+      element('section', {
+        className: group.part === 'Calentamiento' ? 'warm-up' : '',
+        children: [
+          element('h3', { textContent: group.part, hidden: !group.part }),
+          element('ol', { children: group.steps.map(routeStep) }),
+        ],
+      }),
+    ),
+  );
   const current = route.querySelector('[aria-current]');
   current.scrollIntoView({ block: 'nearest' });
   if (hadFocus) current.focus();

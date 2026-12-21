@@ -21,6 +21,7 @@
         <button id="start" type="button">Activar cámara</button>
         <button id="capture" type="button" hidden disabled>Capturar foto</button>
         <button id="cancel" class="secondary" type="button" hidden>Cerrar cámara</button>
+        <!-- biome-ignore lint/a11y/useValidAnchor: app.js sets the address once there is a photo -->
         <a id="download" class="secondary" hidden>Descargar imagen</a>
       </div>
       <section id="analysis" class="analysis" aria-labelledby="analysis-heading" hidden>
@@ -35,7 +36,7 @@
       <footer>La última foto y su entrenamiento se guardan en este navegador. La IA puede equivocarse: revisa ejercicios, repeticiones y pesos. Figuras e instrucciones: <a href="https://repdb.co">Exercise data by RepDB (repdb.co)</a>.</footer>
     </main>
     <section id="training" class="training" aria-labelledby="workout-title" hidden>
-      <header><h1 id="workout-title"></h1><p id="training-status" role="status"></p><button id="close-training" type="button">Foto</button></header>
+      <header><h1 id="workout-title">Entrenamiento</h1><p id="training-status" role="status"></p><button id="close-training" type="button">Foto</button></header>
       <section id="now" class="now" aria-label="Ahora" aria-live="polite"></section>
       <div class="controls">
         <button id="previous-step" type="button" aria-label="Paso anterior">←</button>
@@ -52,7 +53,7 @@
         <label>Reps<input name="reps" autocomplete="off"></label>
         <label>Peso<input name="load" autocomplete="off"></label>
         <p id="exercise-original" class="hint wide"></p>
-        <button class="wide" autofocus>Listo</button>
+        <button class="wide" type="submit" autofocus>Listo</button>
       </form>
       <ol id="exercise-steps"></ol>
       <p class="hint">Dibujo orientativo. Para la técnica, pregunta a tu entrenador.</p>

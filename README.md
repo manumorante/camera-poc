@@ -68,7 +68,7 @@ npm install
 npm test
 ```
 
-Prueba de navegador con cámara y respuestas de IA simuladas:
+Pruebas de navegador con cámara y respuestas de IA simuladas:
 
 ```sh
 npm install
@@ -76,9 +76,16 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-La E2E cubre captura, descarga, parada de cámara, persistencia, sustitución de foto, lectura correcta y fallida, pantalla del entreno, avance, correcciones, texto renderizado sin HTML y diseño móvil. `CHROMIUM_PATH` permite usar un navegador instalado.
+Están en `tests/browser/`, una por comportamiento: cámara, lectura, pantalla del entreno y ficha del ejercicio. `CHROMIUM_PATH` permite usar un navegador instalado.
 
-GitHub Actions ejecuta ambas pruebas en cada pull request y en cada cambio de `main`, sin llamar a la IA.
+Linter y formato con [Biome](https://biomejs.dev):
+
+```sh
+npm run lint    # comprueba
+npm run format  # corrige lo que puede
+```
+
+GitHub Actions ejecuta el linter y todas las pruebas en cada pull request y en cada cambio de `main`, sin llamar a la IA.
 
 ## Figuras
 
@@ -90,6 +97,6 @@ Exercise data by [RepDB](https://repdb.co). Las figuras y las instrucciones se u
 - Respuesta limitada a 3000 tokens; timeout del proveedor de 45 segundos; petición del navegador de 55 segundos. Sin reintentos automáticos.
 - Límite básico de 10 análisis/minuto por instancia. **No es un límite global de gasto ni una protección distribuida contra abuso.** El proyecto tiene en AI Gateway un presupuesto de 1 $ al mes, configurado en Vercel y no en este repositorio. El endpoint es público: antes de ampliar su uso, añade autenticación o rate limiting distribuido.
 - Errores de permisos, formato, tamaño, conexión, créditos y proveedor se muestran en pantalla. El resultado se inserta como texto, nunca como HTML.
-- Las pruebas de backend y la E2E pasan, pero usan respuestas simuladas. Queda validar la lectura con fotos de pizarras reales.
+- Las pruebas usan respuestas simuladas. Queda validar la lectura con fotos de pizarras reales.
 
 Documentación: [OIDC en AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) · [Imágenes con Chat Completions](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/images).

@@ -96,18 +96,21 @@ function parseWorkout(content) {
     throw new AnalysisError('La IA no ha devuelto un entrenamiento válido. Vuelve a intentarlo.');
   }
 
-  const blocks = data.blocks.map((block) => ({
-    part: PARTS.includes(block?.part) ? block.part : '',
-    instructions: clean(block?.instructions),
-    exercises: (Array.isArray(block?.exercises) ? block.exercises : [])
-      .map((exercise) => ({
-        ...Object.fromEntries(EXERCISE_TEXT_FIELDS.map((field) => [field, clean(exercise?.[field])])),
-        name: capitalize(clean(exercise?.name)),
-        uncertain: exercise?.uncertain === true,
-      }))
-      .filter((exercise) => exercise.name || exercise.original)
-      .map(fixLoneNumber),
-  })).filter((block) => block.exercises.length > 0).map(fixCopiedDose);
+  const blocks = data.blocks
+    .map((block) => ({
+      part: PARTS.includes(block?.part) ? block.part : '',
+      instructions: clean(block?.instructions),
+      exercises: (Array.isArray(block?.exercises) ? block.exercises : [])
+        .map((exercise) => ({
+          ...Object.fromEntries(EXERCISE_TEXT_FIELDS.map((field) => [field, clean(exercise?.[field])])),
+          name: capitalize(clean(exercise?.name)),
+          uncertain: exercise?.uncertain === true,
+        }))
+        .filter((exercise) => exercise.name || exercise.original)
+        .map(fixLoneNumber),
+    }))
+    .filter((block) => block.exercises.length > 0)
+    .map(fixCopiedDose);
 
   if (blocks.length === 0) {
     throw new AnalysisError('No se han encontrado ejercicios. Acércate a la pizarra y evita los reflejos.', 422);
