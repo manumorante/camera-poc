@@ -27,6 +27,7 @@ const SYNONYMS = [
   [/\b(skipping|double unders?|skipping rope)\b/g, 'jump rope'],
   [/\b(ab|abs) (wheel|roller)( roll ?outs?)?\b/g, 'ab wheel'],
   [/\b(calories|cal)\b/g, ''],
+  [/\b(pronated|overhand|prono|prona)( grip)?\b/g, ''],
   [/\b(per|each|por|cada) (leg|side|arm|pierna|lado|brazo)\b/g, ''],
   [/\b\d+ ?(m|km|kg|s|min|metros)\b/g, ''],
   [/\b(triceps? rope|rope triceps?) (extension|pushdown)s?\b/g, 'cable pushdown'],

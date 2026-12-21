@@ -68,6 +68,13 @@ export class AnalysisError extends Error {
 const clean = (value) => (typeof value === 'string' ? value.trim() : '');
 const capitalize = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 
+/** A lone number, as in "10 burpees", means repetitions, but the model sometimes calls it sets. */
+function fixLoneNumber(exercise) {
+  const writesSets = /\d\s*[x×*]|[x×]\s*\d|series|sets|rondas|rounds/i.test(exercise.original);
+  if (!exercise.sets || exercise.reps || !exercise.original || writesSets) return exercise;
+  return { ...exercise, sets: '', reps: exercise.sets };
+}
+
 /** Keeps only known fields, so the page can rely on the shape whatever the model returns. */
 function parseWorkout(content) {
   let data;
@@ -89,7 +96,8 @@ function parseWorkout(content) {
         name: capitalize(clean(exercise?.name)),
         uncertain: exercise?.uncertain === true,
       }))
-      .filter((exercise) => exercise.name || exercise.original),
+      .filter((exercise) => exercise.name || exercise.original)
+      .map(fixLoneNumber),
   })).filter((block) => block.exercises.length > 0);
 
   if (blocks.length === 0) {

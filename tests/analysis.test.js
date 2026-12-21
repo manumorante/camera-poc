@@ -81,6 +81,17 @@ test('drops unknown fields, wrong types and empty rows', async () => {
   });
 });
 
+test('treats a lone number as repetitions unless the whiteboard writes sets', async () => {
+  const exercises = [
+    { name: 'Burpees', original: '8 burpees', sets: '8', reps: '' },
+    { name: 'Plancha', original: 'plancha 3 series', sets: '3', reps: '' },
+    { name: 'Fondos', original: 'fondos 3x', sets: '3', reps: '' },
+  ];
+  mock.method(globalThis, 'fetch', async () => reply({ blocks: [{ exercises }] }));
+  const { blocks } = await readWhiteboard(jpeg, 'test-token');
+  assert.deepEqual(blocks[0].exercises.map(({ sets, reps }) => [sets, reps]), [['', '8'], ['3', ''], ['3', '']]);
+});
+
 test('explains when the photo has no exercises', async () => {
   mock.method(globalThis, 'fetch', async () => reply({ title: '', blocks: [] }));
   const response = await handler.fetch(request());
