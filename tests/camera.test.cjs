@@ -59,15 +59,60 @@ async function main() {
     const latestTime = await page.evaluate(async () => (await (await import('/src/capture-store.js')).loadCapture()).capturedAt);
     assert.notEqual(latestTime, firstCapture.time);
     assert(await page.locator('#analysis-result').isHidden());
-    await page.route('**/api/analyze', (route) => route.fulfill({ status: 503, json: { error: 'Servicio temporalmente no disponible.' } }));
+    let finishAnalysis;
+    const analysisPending = new Promise((resolve) => { finishAnalysis = resolve; });
+    await page.route('**/api/analyze', async (route) => {
+      await analysisPending;
+      await route.fulfill({ status: 503, json: { error: 'Servicio temporalmente no disponible.' } });
+    });
     await page.locator('#analyze').click();
+    assert(await page.locator('#start').isDisabled());
+    assert(await page.locator('#analyze').isDisabled());
+    assert.equal(await page.locator('#analysis').getAttribute('aria-busy'), 'true');
+    finishAnalysis();
     await page.waitForFunction(() => document.querySelector('#analysis-status').textContent === 'Servicio temporalmente no disponible.');
     assert(await page.locator('#analyze').isEnabled());
+    assert(await page.locator('#start').isEnabled());
+    assert.equal(await page.locator('#analysis').getAttribute('aria-busy'), 'false');
     await page.locator('#start').click();
     await page.locator('#cancel').click();
     assert.equal(await page.evaluate(() => document.querySelector('video').srcObject), null);
     assert(await page.locator('#preview').isVisible());
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+    // Leaving the page turns the camera off, even if it was still opening.
+    const leaveAndReturn = () => page.evaluate(() => {
+      for (const hidden of [true, false]) {
+        Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }
+    });
+    await page.locator('#start').click();
+    await page.locator('#capture').waitFor();
+    await leaveAndReturn();
+    assert.equal(await page.evaluate(() => document.querySelector('video').srcObject), null);
+    assert(await page.locator('#capture').isHidden());
+    assert(await page.locator('#start').isEnabled());
+    await page.evaluate(() => {
+      const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = (constraints) => new Promise((resolve) => {
+        window.finishOpening = async () => {
+          window.lateStream = await open(constraints);
+          resolve(window.lateStream);
+        };
+      });
+    });
+    await page.locator('#start').click();
+    assert(await page.locator('#start').isDisabled());
+    assert(await page.locator('#preview').isHidden());
+    await leaveAndReturn();
+    assert(await page.locator('#preview').isVisible());
+    assert(await page.locator('#start').isDisabled());
+    await page.evaluate(() => window.finishOpening());
+    await page.waitForFunction(() => !document.querySelector('#start').disabled);
+    assert.equal(await page.evaluate(() => window.lateStream.getVideoTracks()[0].readyState), 'ended');
+    assert.equal(await page.evaluate(() => document.querySelector('video').srcObject), null);
+    assert.match(await page.locator('#status').textContent(), /Cámara cerrada/);
     await page.evaluate(() => {
       navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied', 'NotAllowedError'); };
     });
@@ -75,7 +120,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Permite el acceso'));
     assert(await page.locator('#start').isEnabled());
     assert.deepEqual(errors, []);
-    console.log('PASS: camera, persistence, download, analysis success/error, safe text rendering, mobile layout.');
+    console.log('PASS: camera, persistence, download, analysis success/error, safe text rendering, leaving the page, mobile layout.');
   } finally {
     await browser?.close();
     server.kill();
