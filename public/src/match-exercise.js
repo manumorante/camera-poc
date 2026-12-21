@@ -45,20 +45,50 @@ const SYNONYMS = [
 ];
 
 /** Words that do not change the movement. */
-const NOISE = new Set(('a al con de del el en la las los por the with on to and y '
-  + 'standing conventional bent over biceps bicep triceps tricep exercise').split(' '));
+const NOISE = new Set(
+  (
+    'a al con de del el en la las los por the with on to and y ' +
+    'standing conventional bent over biceps bicep triceps tricep exercise'
+  ).split(' '),
+);
 
 /** Equipment, from the most to the least usual when the whiteboard does not say it. */
-const EQUIPMENT = ['barbell', 'dumbbell', 'bodyweight', 'cable', 'machine', 'kettlebell', 'ezbar', 'banded', 'trx', 'smith'];
+const EQUIPMENT = [
+  'barbell',
+  'dumbbell',
+  'bodyweight',
+  'cable',
+  'machine',
+  'kettlebell',
+  'ezbar',
+  'banded',
+  'trx',
+  'smith',
+];
 
 const singular = (word) => (word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word);
 
 function parse(name) {
-  let text = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  let text = name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f'’]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
   for (const [pattern, word] of SYNONYMS) text = text.replace(pattern, word).trim();
-  const words = [...new Set(text.split(' ').filter((word) => word && !NOISE.has(word)).map(singular))];
+  const words = [
+    ...new Set(
+      text
+        .split(' ')
+        .filter((word) => word && !NOISE.has(word))
+        .map(singular),
+    ),
+  ];
   return {
-    movement: words.filter((word) => !EQUIPMENT.includes(word)).sort().join(' '),
+    movement: words
+      .filter((word) => !EQUIPMENT.includes(word))
+      .sort()
+      .join(' '),
     equipment: words.filter((word) => EQUIPMENT.includes(word)),
   };
 }
@@ -86,7 +116,7 @@ function findByName(catalog, name, field) {
 
 /** Returns the catalog entry for { name, nameEn }, or null when there is no clear match. */
 export function matchExercise(catalog, { name, nameEn = '' }) {
-  return findByName(catalog, nameEn, 'nameEn')
-    ?? findByName(catalog, name, 'nameEs')
-    ?? findByName(catalog, name, 'nameEn');
+  return (
+    findByName(catalog, nameEn, 'nameEn') ?? findByName(catalog, name, 'nameEs') ?? findByName(catalog, name, 'nameEn')
+  );
 }

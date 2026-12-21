@@ -24,7 +24,7 @@ export async function openCamera(video) {
 }
 
 export function stopCamera(stream, video) {
-  stream?.getTracks().forEach((track) => track.stop());
+  for (const track of stream?.getTracks() ?? []) track.stop();
   video.srcObject = null;
 }
 
@@ -54,7 +54,8 @@ export function cameraErrorMessage(error) {
   const messages = {
     NotAllowedError: 'Permite el acceso a la cámara en los ajustes del navegador y vuelve a intentarlo.',
     NotFoundError: 'No se ha encontrado una cámara en este dispositivo.',
-    NotReadableError: 'La cámara está ocupada o no está disponible. Ciérrala en otras aplicaciones e inténtalo de nuevo.',
+    NotReadableError:
+      'La cámara está ocupada o no está disponible. Ciérrala en otras aplicaciones e inténtalo de nuevo.',
   };
   return messages[error.name] ?? error.message ?? 'No se pudo abrir la cámara.';
 }

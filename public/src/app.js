@@ -1,8 +1,8 @@
-import { openCamera, stopCamera, captureImage, cameraErrorMessage } from './camera.js';
-import { loadCapture, saveCapture } from './capture-store.js';
 import { analyzeImage } from './analyze-image.js';
-import { showWorkout } from './workout-view.js';
+import { cameraErrorMessage, captureImage, openCamera, stopCamera } from './camera.js';
+import { loadCapture, saveCapture } from './capture-store.js';
 import { keepAwake } from './keep-awake.js';
+import { showWorkout } from './workout-view.js';
 
 const ANALYSIS_TIMEOUT = 55_000;
 
@@ -161,9 +161,8 @@ async function analyzePhoto() {
     openTraining();
     await saveWorkout();
   } catch (error) {
-    analysisStatus.textContent = error.name === 'AbortError'
-      ? 'La lectura se ha interrumpido. Puedes volver a intentarlo.'
-      : error.message;
+    analysisStatus.textContent =
+      error.name === 'AbortError' ? 'La lectura se ha interrumpido. Puedes volver a intentarlo.' : error.message;
     setMode('idle');
   } finally {
     clearTimeout(timeout);

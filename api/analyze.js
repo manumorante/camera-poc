@@ -1,5 +1,5 @@
-import { AnalysisError, readWhiteboard } from '../server/read-whiteboard.js';
 import { createRateLimiter } from '../server/rate-limit.js';
+import { AnalysisError, readWhiteboard } from '../server/read-whiteboard.js';
 
 const MAX_IMAGE_BYTES = 1_500_000;
 const allowRequest = createRateLimiter();
@@ -54,9 +54,8 @@ export default {
     try {
       const image = await readImage(request);
       // Read the current invocation token; never cache it between requests.
-      const token = process.env.AI_GATEWAY_API_KEY
-        || request.headers.get('x-vercel-oidc-token')
-        || process.env.VERCEL_OIDC_TOKEN;
+      const token =
+        process.env.AI_GATEWAY_API_KEY || request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN;
       if (!token) {
         return json({ error: 'Falta configurar el acceso a la IA en Vercel.' }, 503);
       }

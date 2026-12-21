@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
 import handler from '../api/analyze.js';
-import { readWhiteboard } from '../server/read-whiteboard.js';
 import { createRateLimiter } from '../server/rate-limit.js';
+import { readWhiteboard } from '../server/read-whiteboard.js';
 
 const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9]);
 
@@ -38,7 +38,15 @@ test('rejects invalid images and oversized bodies before contacting the provider
   assert.equal(provider.mock.callCount(), 0);
 });
 
-const exercise = { name: 'Peso muerto rumano', nameEn: 'Romanian Deadlift', original: 'RDL 4x10 60kg', sets: '4', reps: '10', load: '60 kg', uncertain: false };
+const exercise = {
+  name: 'Peso muerto rumano',
+  nameEn: 'Romanian Deadlift',
+  original: 'RDL 4x10 60kg',
+  sets: '4',
+  reps: '10',
+  load: '60 kg',
+  uncertain: false,
+};
 
 function reply(workout) {
   return Response.json({ choices: [{ message: { content: JSON.stringify(workout) } }], internal: 'private' });
@@ -64,19 +72,23 @@ test('sends the JPEG to a fixed model endpoint and returns only the workout', as
 });
 
 test('drops unknown fields, wrong types and empty rows', async () => {
-  mock.method(globalThis, 'fetch', async () => reply({
-    blocks: [
-      { part: 'Otra', exercises: [{ name: 'plancha', reps: 45, extra: 'x', uncertain: 'yes' }, {}, null] },
-      { name: 'Vacío', exercises: 'none' },
-    ],
-  }));
+  mock.method(globalThis, 'fetch', async () =>
+    reply({
+      blocks: [
+        { part: 'Otra', exercises: [{ name: 'plancha', reps: 45, extra: 'x', uncertain: 'yes' }, {}, null] },
+        { name: 'Vacío', exercises: 'none' },
+      ],
+    }),
+  );
   assert.deepEqual(await readWhiteboard(jpeg, 'test-token'), {
     title: '',
-    blocks: [{
-      part: '',
-      instructions: '',
-      exercises: [{ name: 'Plancha', nameEn: '', original: '', sets: '', reps: '', load: '', uncertain: false }],
-    }],
+    blocks: [
+      {
+        part: '',
+        instructions: '',
+        exercises: [{ name: 'Plancha', nameEn: '', original: '', sets: '', reps: '', load: '', uncertain: false }],
+      },
+    ],
   });
 });
 
@@ -88,16 +100,31 @@ test('treats a lone number as repetitions unless the whiteboard writes sets', as
   ];
   mock.method(globalThis, 'fetch', async () => reply({ blocks: [{ exercises }] }));
   const { blocks } = await readWhiteboard(jpeg, 'test-token');
-  assert.deepEqual(blocks[0].exercises.map(({ sets, reps }) => [sets, reps]), [['', '8'], ['3', ''], ['3', '']]);
+  assert.deepEqual(
+    blocks[0].exercises.map(({ sets, reps }) => [sets, reps]),
+    [
+      ['', '8'],
+      ['3', ''],
+      ['3', ''],
+    ],
+  );
 });
 
 test('does not give a whole block the time of one exercise', async () => {
   const exercises = [{ name: 'Remo', reps: "5'" }, { name: 'Movilidad de cadera' }];
-  mock.method(globalThis, 'fetch', async () => reply({ blocks: [
-    { instructions: "5'", exercises }, { instructions: '3 rondas', exercises },
-  ] }));
+  mock.method(globalThis, 'fetch', async () =>
+    reply({
+      blocks: [
+        { instructions: "5'", exercises },
+        { instructions: '3 rondas', exercises },
+      ],
+    }),
+  );
   const { blocks } = await readWhiteboard(jpeg, 'test-token');
-  assert.deepEqual(blocks.map(({ instructions }) => instructions), ['', '3 rondas']);
+  assert.deepEqual(
+    blocks.map(({ instructions }) => instructions),
+    ['', '3 rondas'],
+  );
 });
 
 test('explains when the photo has no exercises', async () => {
@@ -120,15 +147,24 @@ test('maps provider failures without exposing provider response details', async 
 });
 
 test('handles empty, invalid, timed-out and disconnected provider responses', async () => {
-  for (const response of [Response.json({ choices: [] }), new Response('not json'), reply({}), Response.json({ choices: [{ message: { content: '{"blocks": [' } }] })]) {
+  for (const response of [
+    Response.json({ choices: [] }),
+    new Response('not json'),
+    reply({}),
+    Response.json({ choices: [{ message: { content: '{"blocks": [' } }] }),
+  ]) {
     mock.method(globalThis, 'fetch', async () => response);
     await assert.rejects(() => readWhiteboard(jpeg, 'test-token'), /no ha devuelto/);
     mock.restoreAll();
   }
-  mock.method(globalThis, 'fetch', async () => { throw new DOMException('timeout', 'TimeoutError'); });
+  mock.method(globalThis, 'fetch', async () => {
+    throw new DOMException('timeout', 'TimeoutError');
+  });
   await assert.rejects(() => readWhiteboard(jpeg, 'test-token'), { status: 504 });
   mock.restoreAll();
-  mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
+  mock.method(globalThis, 'fetch', async () => {
+    throw new TypeError('fetch failed');
+  });
   await assert.rejects(() => readWhiteboard(jpeg, 'test-token'), /No se pudo conectar/);
 });
 
