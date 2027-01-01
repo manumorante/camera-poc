@@ -1,5 +1,5 @@
 import { analyzeImage } from './analyze-image.js';
-import { cameraErrorMessage, captureImage, openCamera, stopCamera } from './camera.js';
+import { readPhoto } from './camera.js';
 import { loadCapture, saveCapture } from './capture-store.js';
 import { keepAwake } from './keep-awake.js';
 import { showWorkout } from './workout-view.js';
@@ -14,13 +14,11 @@ const training = document.querySelector('#training');
 const trainingStatus = document.querySelector('#training-status');
 const openTrainingButton = document.querySelector('#open-training');
 const closeTrainingButton = document.querySelector('#close-training');
-const video = document.querySelector('#video');
 const preview = document.querySelector('#preview');
 const placeholder = document.querySelector('#placeholder');
 const status = document.querySelector('#status');
 const startButton = document.querySelector('#start');
-const captureButton = document.querySelector('#capture');
-const cancelButton = document.querySelector('#cancel');
+const photoInput = document.querySelector('#photo-input');
 const downloadLink = document.querySelector('#download');
 const analysisPanel = document.querySelector('#analysis');
 const analyzeButton = document.querySelector('#analyze');
@@ -29,36 +27,26 @@ const analysisStatus = document.querySelector('#analysis-status');
 /**
  * What the page is doing. Only `idle` accepts a new photo or analysis.
  * `training` shows the workout full screen, instead of the camera page.
- * `closing` waits for a camera that was dismissed while it was still opening.
- * @type {'restoring'|'idle'|'opening'|'closing'|'framing'|'capturing'|'saving'|'analyzing'|'training'}
+ * @type {'restoring'|'idle'|'saving'|'analyzing'|'training'}
  */
 let mode = 'restoring';
-let stream = null;
 let currentCapture = null;
 let analysisController = null;
 
 /** The only place that shows, hides, enables or disables elements. */
 function render() {
   const idle = mode === 'idle';
-  const cameraReady = mode === 'framing' || mode === 'capturing';
-  const cameraVisible = cameraReady || mode === 'opening';
-  const captureVisible = Boolean(currentCapture) && !cameraVisible;
+  const captureVisible = Boolean(currentCapture);
 
   page.hidden = mode === 'training';
   training.hidden = mode !== 'training';
   keepAwake(mode === 'training');
 
-  video.hidden = !cameraVisible;
   preview.hidden = !captureVisible;
-  placeholder.hidden = cameraVisible || captureVisible;
+  placeholder.hidden = captureVisible;
 
-  startButton.hidden = cameraReady;
   startButton.disabled = !idle;
-  startButton.textContent = currentCapture ? 'Hacer otra foto' : 'Activar cámara';
-  captureButton.hidden = !cameraReady;
-  captureButton.disabled = mode !== 'framing';
-  cancelButton.hidden = !cameraReady;
-  cancelButton.disabled = mode !== 'framing';
+  startButton.textContent = currentCapture ? 'Hacer otra foto' : 'Hacer foto';
   downloadLink.hidden = !captureVisible;
 
   analysisPanel.hidden = !captureVisible;
@@ -98,51 +86,22 @@ function openTraining() {
   setMode('training');
 }
 
-function closeCamera() {
-  stopCamera(stream, video);
-  stream = null;
-  setMode(mode === 'opening' ? 'closing' : 'idle');
-}
-
-function closeActiveCamera() {
-  if (!stream && mode !== 'opening') return;
-  closeCamera();
-  status.textContent = 'Cámara cerrada. Puedes volver a activarla.';
-}
-
-async function startCamera() {
-  setMode('opening');
-  status.textContent = 'Abriendo cámara…';
-  try {
-    const openedStream = await openCamera(video);
-    if (mode === 'closing') {
-      stopCamera(openedStream, video);
-      setMode('idle');
-      return;
-    }
-    stream = openedStream;
-    setMode('framing');
-    status.textContent = 'Encuadra la imagen y captura la foto.';
-  } catch (error) {
-    if (mode !== 'closing') status.textContent = cameraErrorMessage(error);
-    setMode('idle');
-  }
-}
-
-async function takePhoto() {
-  setMode('capturing');
-  try {
-    const capture = await captureImage(video);
-    closeCamera();
-    setCapture(capture);
-  } catch (error) {
-    setMode(stream ? 'framing' : 'idle');
-    status.textContent = cameraErrorMessage(error);
-    return;
-  }
+async function savePhoto() {
+  const photo = photoInput.files[0];
+  // Clearing it lets the same file be chosen again.
+  photoInput.value = '';
+  if (!photo) return;
 
   setMode('saving');
   status.textContent = 'Guardando imagen…';
+  try {
+    setCapture(await readPhoto(photo));
+  } catch (error) {
+    status.textContent = error.message;
+    setMode('idle');
+    return;
+  }
+
   try {
     await saveCapture(currentCapture);
     status.textContent = `Imagen guardada · ${currentCapture.width} × ${currentCapture.height} · Lista para leer.`;
@@ -199,22 +158,13 @@ function closeTraining() {
   else setMode('idle');
 }
 
-startButton.addEventListener('click', startCamera);
-captureButton.addEventListener('click', takePhoto);
+// The hidden input lets the phone choose between its camera and its photos; a computer asks for a file.
+startButton.addEventListener('click', () => photoInput.click());
+photoInput.addEventListener('change', savePhoto);
 analyzeButton.addEventListener('click', analyzePhoto);
 openTrainingButton.addEventListener('click', openTraining);
 closeTrainingButton.addEventListener('click', closeTraining);
-cancelButton.addEventListener('click', () => {
-  closeCamera();
-  status.textContent = 'Cámara cerrada.';
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) closeActiveCamera();
-});
-window.addEventListener('pagehide', () => {
-  analysisController?.abort();
-  closeActiveCamera();
-});
+window.addEventListener('pagehide', () => analysisController?.abort());
 
 render();
 if (isDemo) openDemo();

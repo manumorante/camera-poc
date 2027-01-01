@@ -6,8 +6,8 @@ Haz una foto a la pizarra del gimnasio y pulsa **Leer pizarra** para ver el entr
 
 ## Flujo
 
-1. Activa la cámara y concede permiso. Se prefiere la trasera, a 1920 × 1080 si está disponible.
-2. Captura la foto: la cámara se apaga y el JPEG queda guardado en IndexedDB, reemplazando la captura anterior.
+1. Pulsa **Hacer foto**: el móvil deja elegir entre su cámara y sus fotos. En ordenador, se abre el selector de archivos.
+2. La foto queda guardada en IndexedDB, a la resolución de la cámara, reemplazando la captura anterior.
 3. Pulsa **Leer pizarra**: se envía una copia reducida a la función `/api/analyze`, que consulta GPT-4.1 mini mediante Vercel AI Gateway.
 4. El entrenamiento ocupa la pantalla entera, pensado para dejar el móvil fijo: lo que toca ahora, lo siguiente y la ruta completa, dividida en calentamiento, fuerza y cardio (o una sola parte completa). La pantalla no se apaga si el navegador lo permite. Un circuito con rondas o tiempo cuenta como un solo paso.
 5. El panel **Siguiente** muestra el próximo paso y, al tocarlo, avanza a él. La flecha de su izquierda retrocede, y tocar un paso de la ruta salta a él.
@@ -22,7 +22,7 @@ La captura y su entrenamiento, con el avance y las correcciones, persisten al re
 ## Estructura
 
 - `public/`: interfaz estática.
-- `public/src/camera.js`: cámara y captura JPEG.
+- `public/src/camera.js`: lee la foto de la cámara o de la galería.
 - `public/src/capture-store.js`: última captura y su entrenamiento en IndexedDB.
 - `public/src/analyze-image.js`: redimensionado y llamada al backend.
 - `public/src/workout-steps.js`: divide el entrenamiento en pasos y partes.

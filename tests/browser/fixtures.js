@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { test as base, expect } from '@playwright/test';
 
 /** Every test also fails if the page throws an error that nobody handles. */
@@ -91,14 +92,17 @@ export async function openWithPhoto(page, workout) {
   await expect(page.locator(workout ? '#training' : '#preview')).toBeVisible();
 }
 
-export async function openCamera(page) {
-  await page.locator('#start').click();
-  await expect(page.locator('#capture')).toBeEnabled();
+/** A real whiteboard, 1280 × 960. */
+export const BOARD_PHOTO = fileURLToPath(new URL('../../evals/boards/1-facil.jpg', import.meta.url));
+
+/** Hands the page a photo as the phone would, once #start has asked for it. */
+export async function choosePhoto(page, photo) {
+  await expect(page.locator('#start')).toBeEnabled();
+  await page.locator('#photo-input').setInputFiles(photo);
 }
 
 export async function takePhoto(page) {
-  await openCamera(page);
-  await page.locator('#capture').click();
+  await choosePhoto(page, BOARD_PHOTO);
   await expect(page.locator('#status')).toContainText('Imagen guardada');
 }
 

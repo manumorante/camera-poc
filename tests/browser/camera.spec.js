@@ -1,28 +1,30 @@
-import { expect, openCamera, openWithPhoto, storedCapture, takePhoto, test, WORKOUT } from './fixtures.js';
+import { choosePhoto, expect, openWithPhoto, storedCapture, takePhoto, test, WORKOUT } from './fixtures.js';
 
-const isCameraOff = (page) => page.evaluate(() => document.querySelector('video').srcObject === null);
-
-/** Hides the page and shows it again, as when switching apps. */
-const leaveAndReturn = (page) =>
-  page.evaluate(() => {
-    for (const hidden of [true, false]) {
-      Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
-      document.dispatchEvent(new Event('visibilitychange'));
-    }
-  });
-
-test('takes a photo, turns the camera off and keeps the photo after a reload', async ({ page }) => {
+test('asks the phone for a photo from its camera or its gallery', async ({ page }) => {
   await page.goto('/');
-  await openCamera(page);
-  const track = await page.evaluateHandle(() => document.querySelector('video').srcObject.getVideoTracks()[0]);
-  await page.locator('#capture').click();
-  await expect(page.locator('#status')).toContainText('Imagen guardada');
-  expect(await track.evaluate(({ readyState }) => readyState)).toBe('ended');
+  const input = page.locator('#photo-input');
+  await expect(input).toHaveAttribute('accept', 'image/*');
+  // With capture the phone would open its camera only, without offering the gallery.
+  await expect(input).not.toHaveAttribute('capture');
+
+  await input.evaluate((element) => {
+    element.click = () => {
+      window.photoRequested = true;
+    };
+  });
+  await page.locator('#start').click();
+  expect(await page.evaluate(() => window.photoRequested)).toBe(true);
+});
+
+test('takes a photo and keeps it after a reload', async ({ page }) => {
+  await page.goto('/');
+  await takePhoto(page);
+  await expect(page.locator('#status')).toContainText('1280 × 960');
+  await expect(page.locator('#start')).toHaveText('Hacer otra foto');
 
   const capture = await storedCapture(page);
   expect(capture.size).toBeGreaterThan(0);
   expect(capture.type).toBe('image/jpeg');
-  expect(capture.width).toBeGreaterThanOrEqual(1280);
 
   await page.reload();
   await expect(page.locator('#status')).toContainText('recuperada');
@@ -52,58 +54,12 @@ test('replaces the photo and its workout with a new photo', async ({ page }) => 
   expect(latest.workout).toBeUndefined();
 });
 
-test('goes back to the last photo when the camera is closed', async ({ page }) => {
+test('keeps the last photo when the new one cannot be opened', async ({ page }) => {
   await openWithPhoto(page);
-  await openCamera(page);
-  await page.locator('#cancel').click();
-  expect(await isCameraOff(page)).toBe(true);
+  const previous = await storedCapture(page);
+  await choosePhoto(page, { name: 'rota.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not an image') });
+  await expect(page.locator('#status')).toContainText('No se pudo abrir la foto');
   await expect(page.locator('#preview')).toBeVisible();
-});
-
-test('turns the camera off when leaving the page', async ({ page }) => {
-  await page.goto('/');
-  await openCamera(page);
-  await leaveAndReturn(page);
-  expect(await isCameraOff(page)).toBe(true);
-  await expect(page.locator('#capture')).toBeHidden();
   await expect(page.locator('#start')).toBeEnabled();
-});
-
-test('turns the camera off when leaving the page while it is still opening', async ({ page }) => {
-  await openWithPhoto(page);
-  await page.evaluate(() => {
-    const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    navigator.mediaDevices.getUserMedia = (constraints) =>
-      new Promise((resolve) => {
-        window.finishOpening = async () => {
-          window.lateStream = await open(constraints);
-          resolve(window.lateStream);
-        };
-      });
-  });
-  await page.locator('#start').click();
-  await expect(page.locator('#start')).toBeDisabled();
-  await expect(page.locator('#preview')).toBeHidden();
-
-  await leaveAndReturn(page);
-  await expect(page.locator('#preview')).toBeVisible();
-  await expect(page.locator('#start')).toBeDisabled();
-
-  await page.evaluate(() => window.finishOpening());
-  await expect(page.locator('#start')).toBeEnabled();
-  expect(await page.evaluate(() => window.lateStream.getVideoTracks()[0].readyState)).toBe('ended');
-  expect(await isCameraOff(page)).toBe(true);
-  await expect(page.locator('#status')).toContainText('Cámara cerrada');
-});
-
-test('explains how to allow the camera when permission is denied', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      throw new DOMException('Denied', 'NotAllowedError');
-    };
-  });
-  await page.locator('#start').click();
-  await expect(page.locator('#status')).toContainText('Permite el acceso');
-  await expect(page.locator('#start')).toBeEnabled();
+  expect((await storedCapture(page)).capturedAt).toBe(previous.capturedAt);
 });

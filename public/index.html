@@ -11,16 +11,14 @@
   <body>
     <main>
       <header><span class="eyebrow">CAMERA / POC 03</span><h1>De la pizarra al entreno.</h1><p>Haz una foto al entrenamiento y léelo sin descifrar la letra.</p></header>
-      <section class="viewfinder" aria-label="Vista de la cámara">
+      <section class="viewfinder" aria-label="Foto de la pizarra">
         <div id="placeholder"><span class="camera-icon" aria-hidden="true">◎</span><p>Todo empieza con una foto de la pizarra.</p></div>
-        <video id="video" autoplay muted playsinline hidden></video>
         <img id="preview" alt="Última imagen capturada" hidden>
       </section>
-      <p id="status" role="status" aria-live="polite">Activa la cámara para empezar.</p>
+      <p id="status" role="status" aria-live="polite">Haz una foto para empezar.</p>
       <div class="actions">
-        <button id="start" type="button">Activar cámara</button>
-        <button id="capture" type="button" hidden disabled>Capturar foto</button>
-        <button id="cancel" class="secondary" type="button" hidden>Cerrar cámara</button>
+        <button id="start" type="button">Hacer foto</button>
+        <input id="photo-input" type="file" accept="image/*" hidden>
         <!-- biome-ignore lint/a11y/useValidAnchor: app.js sets the address once there is a photo -->
         <a id="download" class="secondary" hidden>Descargar imagen</a>
       </div>
