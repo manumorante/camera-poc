@@ -19,6 +19,10 @@ La captura y su entrenamiento, con el avance y las correcciones, persisten al re
 
 [`/?demo`](https://camera-poc-seven.vercel.app/?demo) abre una clase completa sin foto ni IA, para trabajar en la interfaz. No toca el entrenamiento guardado y empieza de cero al recargar.
 
+## Desarrollo local
+
+`npm start` arranca `vercel dev` en `http://localhost:3000`: genera el catálogo, sirve `public/` y ejecuta `/api/analyze` con las variables del proyecto. La primera vez pide enlazar el proyecto de Vercel. Para probar en el móvil, abre `http://<IP del ordenador>:3000` desde la misma red.
+
 ## Estructura
 
 - `public/`: interfaz estática.
